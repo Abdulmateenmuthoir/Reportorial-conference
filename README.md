@@ -221,7 +221,7 @@ bash ~/Cohic/deploy/pythonanywhere-setup.sh
 That builds the virtualenv, writes a testing `.env` with a fresh `SECRET_KEY`,
 migrates, collects static and seeds the dropdowns. The Web tab steps it prints
 at the end have to be done by hand; `deploy/pythonanywhere_wsgi.py` is the file
-to paste into the WSGI configuration.
+to paste into the WSGI configuration, unedited.
 
 Two things to know about the free tier. Outbound SMTP is blocked, so the setup
 script leaves `EMAIL_HOST` unset and ticket mail goes to the server log rather

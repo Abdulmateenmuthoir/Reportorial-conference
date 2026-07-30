@@ -73,7 +73,8 @@ Done. Remaining steps are in the PythonAnywhere Web tab and cannot be scripted:
   2. Source code:  /home/<username>/Cohic
      Virtualenv:   /home/<username>/.virtualenvs/cohic
   3. Open the "WSGI configuration file" link and replace its contents with
-     deploy/pythonanywhere_wsgi.py from this repo, fixing PROJECT_DIR.
+     deploy/pythonanywhere_wsgi.py from this repo. Paste it as is; it works
+     out its own paths.
   4. Reload the web app.
 
 Static files need no Web-tab mapping: WhiteNoise serves /static/ from inside
