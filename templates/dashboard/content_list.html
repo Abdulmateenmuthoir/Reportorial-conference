@@ -1,0 +1,87 @@
+{% extends "dashboard/base.html" %}
+{% load dash_extras %}
+{% block title %}{{ cfg.label }}{% endblock %}
+{% block heading %}{{ cfg.label }}{% endblock %}
+
+{% block content %}
+<div class="card overflow-hidden">
+
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 p-5">
+    <div class="min-w-0">
+      <p class="text-[13.5px] text-ink-500">{{ cfg.help }}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if cfg.search %}
+      <form method="get" class="flex gap-2">
+        <input type="search" name="q" value="{{ q }}" placeholder="Search {{ cfg.label|lower }}">
+        <button type="submit" class="btn btn-ghost">Search</button>
+      </form>
+      {% endif %}
+      {% if cfg.extra_action %}
+      <a href="{% url cfg.extra_action.url %}" class="btn btn-ghost">{{ cfg.extra_action.label }}</a>
+      {% endif %}
+      <a href="{% url 'dashboard:content_create' slug=slug %}" class="btn btn-primary">Add {{ cfg.singular }}</a>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-[14px]">
+      <thead class="bg-ink-50">
+        <tr>
+          {% if cfg.thumb %}<th class="px-6 py-3">Image</th>{% endif %}
+          {% for field, label in cfg.columns %}<th class="px-6 py-3">{{ label }}</th>{% endfor %}
+          {% if cfg.published_field %}<th class="px-6 py-3">Live</th>{% endif %}
+          <th class="px-6 py-3 text-right">Edit</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-ink-100">
+        {% for obj in page_obj %}
+        <tr class="hover:bg-accent-1">
+          {% if cfg.thumb %}
+          <td class="px-6 py-3">
+            {% with img=obj|get_attr:cfg.thumb %}
+            {% if img %}
+            <a href="{{ img.url }}" target="_blank" rel="noopener">
+              <img src="{{ img.url }}" alt="" class="h-12 w-16 rounded-lg border border-ink-200 object-cover">
+            </a>
+            {% else %}
+            <span class="flex h-12 w-16 items-center justify-center rounded-lg border border-dashed border-ink-200 text-[11px] text-ink-400">None</span>
+            {% endif %}
+            {% endwith %}
+          </td>
+          {% endif %}
+          {% for field, label in cfg.columns %}
+          <td class="px-6 py-3 {% if forloop.first %}font-medium text-accent-12{% else %}text-ink-600{% endif %}">
+            <span class="line-clamp-2">{{ obj|get_attr:field|default:"-" }}</span>
+          </td>
+          {% endfor %}
+          {% if cfg.published_field %}
+          <td class="px-6 py-3">
+            {% if obj|get_attr:cfg.published_field %}
+              <span class="rounded-full bg-accent-3 px-2.5 py-1 text-[11.5px] font-semibold text-accent-12">Published</span>
+            {% else %}
+              <span class="rounded-full bg-ink-100 px-2.5 py-1 text-[11.5px] font-semibold text-ink-500">Hidden</span>
+            {% endif %}
+          </td>
+          {% endif %}
+          <td class="px-6 py-3 text-right">
+            <a href="{% url 'dashboard:content_edit' slug=slug pk=obj.pk %}" class="font-semibold text-accent-11 hover:underline">Edit</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="9" class="px-6 py-12 text-center text-ink-500">
+            {% if q %}Nothing matches &ldquo;{{ q }}&rdquo;.{% else %}
+            Nothing here yet.
+            <a href="{% url 'dashboard:content_create' slug=slug %}" class="font-semibold text-accent-11 hover:underline">Add the first {{ cfg.singular }}</a>.
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "dashboard/_pagination.html" %}
+</div>
+{% endblock %}

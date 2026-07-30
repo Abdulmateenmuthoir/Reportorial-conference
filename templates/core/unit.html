@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ COHIC.organiser_unit }} | {{ COHIC.organiser }}{% endblock %}
+{% block splash %}{% endblock %}
+
+{% block content %}
+<section class="bg-accent-1">
+  <div class="mx-auto max-w-container px-6 py-16 lg:py-24">
+    <div class="grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <div class="lg:sticky lg:top-28">
+        <div class="flex items-center justify-center rounded-3xl border border-accent-5 bg-white p-12">
+          <img src="{% static 'img/Logo.png' %}" alt="{{ COHIC.organiser_full }}"
+               class="h-40 w-40 object-contain">
+        </div>
+        <div class="mt-6 rounded-2xl border border-ink-100 bg-white p-6">
+          <p class="eyebrow">At a glance</p>
+          <dl class="mt-4 space-y-3.5 text-[14px]">
+            <div><dt class="text-ink-400">Organisation</dt><dd class="font-medium text-ink-800">{{ COHIC.organiser }}</dd></div>
+            <div><dt class="text-ink-400">Unit</dt><dd class="font-medium text-ink-800">{{ COHIC.organiser_unit }}</dd></div>
+            <div><dt class="text-ink-400">Higher-institution branches</dt><dd class="font-medium text-ink-800">{{ institutions|length }}</dd></div>
+            <div><dt class="text-ink-400">Programmes</dt><dd class="font-medium text-ink-800">{{ programmes|length }} published</dd></div>
+            <div><dt class="text-ink-400">Flagship convention</dt><dd class="font-medium text-ink-800">{{ COHIC.acronym }}</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div>
+        <p class="eyebrow">The organisers</p>
+        <h1 class="mt-3 font-display text-4xl font-semibold leading-tight tracking-tight text-accent-12 lg:text-5xl">
+          {{ COHIC.organiser }}
+        </h1>
+        <p class="mt-3 text-lg font-semibold text-accent-11">{{ COHIC.organiser_unit }}</p>
+
+        <div class="prose prose-lg mt-8 max-w-none text-ink-600 prose-headings:font-display prose-headings:text-accent-12 prose-strong:text-ink-800">
+          <p class="lead text-lg leading-relaxed">
+            The {{ COHIC.organiser }} is the umbrella body for Muslim students
+            across Nigeria. The <strong>{{ COHIC.organiser_unit }}</strong>
+            coordinates its work throughout Oyo State: on campuses, in Area
+            Councils, and in the communities around them.
+          </p>
+
+          <h2>Higher institutions and Area Councils</h2>
+          <p>
+            The Unit organises along two lines. <strong>Higher-institution
+            branches</strong> sit on campus: universities, polytechnics, colleges of
+            education, schools of health technology and Arabic institutes across the
+            State. <strong>Area Councils</strong> are geographic, gathering members
+            who live in the same part of Oyo State regardless of where they study.
+          </p>
+          <p>
+            Every delegate at the convention belongs to both, which is why
+            registration asks for each of them.
+          </p>
+
+          <h2>Why the convention exists</h2>
+          <p>
+            A branch can be strong on its own campus and still be isolated from the
+            forty others in the same Unit. COHIC is the Unit's answer: once a year,
+            every higher-institution branch sends delegates to the same camp, under
+            one theme, for four days.
+          </p>
+
+          <blockquote class="not-prose my-8 rounded-2xl border-l-4 border-accent-9 bg-accent-2 p-7">
+            <p class="font-display text-xl italic leading-relaxed text-accent-12">
+              &ldquo;{{ COHIC.theme }}&rdquo;
+            </p>
+            <footer class="mt-4 text-[14px] font-semibold text-accent-11">
+              Theme of {{ COHIC.short_name }}
+            </footer>
+          </blockquote>
+
+          <h2>Beyond the convention</h2>
+          <p>
+            COHIC is the largest thing the Unit does, but it is not the only thing.
+            Da'wah programmes, welfare work, academic support, leadership training and
+            technology initiatives run through the year, and those are gathered on the
+            programmes page.
+          </p>
+        </div>
+
+        <div class="mt-10 flex flex-wrap gap-3">
+          <a href="{% url 'core:programmes' %}" class="rounded-xl bg-black px-6 py-3.5 text-[15px] font-semibold text-white transition hover:bg-accent-12">Beyond COHIC: all programmes</a>
+          <a href="{% url 'core:donate' %}" class="rounded-xl border border-ink-200 bg-white px-6 py-3.5 text-[15px] font-semibold text-ink-800 transition hover:border-accent-9 hover:text-accent-11">Support the Unit</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Branch list -->
+{% if institutions %}
+<section class="border-t border-ink-100 bg-white">
+  <div class="mx-auto max-w-container px-6 py-16">
+    <div class="mb-10 max-w-2xl">
+      <p class="eyebrow">The branches</p>
+      <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-accent-12">
+        Higher institutions under the Unit
+      </h2>
+      <p class="mt-3 text-[15.5px] leading-relaxed text-ink-600">
+        Every institution on this list can send delegates to the convention. If
+        yours is missing, choose &ldquo;Other&rdquo; when you register and tell us
+        its name.
+      </p>
+    </div>
+    <ol class="grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+      {% for institution in institutions %}
+      <li class="flex gap-3 border-b border-ink-100 py-2.5 text-[14.5px] text-ink-700">
+        <span class="w-6 shrink-0 text-right text-[12.5px] font-semibold text-accent-10">{{ forloop.counter }}</span>
+        <span class="leading-snug">{{ institution.name }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+<!-- Programmes strip -->
+<section class="border-t border-ink-100 bg-accent-1">
+  <div class="mx-auto max-w-container px-6 py-16">
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <p class="eyebrow">Our other work</p>
+        <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-accent-12">Programmes the Unit runs</h2>
+      </div>
+      <a href="{% url 'core:programmes' %}" class="rounded-xl border border-ink-200 bg-white px-5 py-3 text-[14.5px] font-semibold text-ink-800 transition hover:border-accent-9 hover:text-accent-11">View all</a>
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {% for programme in programmes|slice:":6" %}
+      <a href="{% url 'core:programme_detail' programme.slug %}" class="group rounded-2xl border border-ink-100 bg-white p-7 transition hover:border-accent-8 hover:shadow-sm">
+        <span class="w-fit rounded-full bg-accent-3 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-accent-11">{{ programme.get_category_display }}</span>
+        <h3 class="mt-5 font-display text-xl font-semibold text-accent-12 group-hover:text-accent-10">{{ programme.title }}</h3>
+        <p class="mt-2.5 line-clamp-2 text-[14.5px] leading-relaxed text-ink-600">{{ programme.tagline }}</p>
+      </a>
+      {% empty %}
+      <p class="text-ink-500">Programmes will be published shortly.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

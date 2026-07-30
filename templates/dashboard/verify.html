@@ -1,0 +1,203 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Verify payments{% endblock %}
+{% block heading %}Verify payments{% endblock %}
+
+{% block content %}
+
+<div class="grid gap-3 sm:grid-cols-4">
+  <div class="card p-5">
+    <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-ink-400">Awaiting you</p>
+    <p class="mt-1 font-display text-4xl font-semibold text-amber-700">{{ counts.pending }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-ink-400">Confirmed</p>
+    <p class="mt-1 font-display text-4xl font-semibold text-accent-12">{{ counts.confirmed }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-ink-400">Rejected</p>
+    <p class="mt-1 font-display text-4xl font-semibold text-ink-700">{{ counts.rejected }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-ink-400">Expected fee</p>
+    <p class="mt-1 font-display text-4xl font-semibold text-ink-700">{{ PAYMENT.amount_display }}</p>
+  </div>
+</div>
+
+<div class="card mt-6 p-5">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h2 class="font-display text-lg font-semibold text-accent-12">The queue, oldest first</h2>
+      <p class="mt-0.5 text-[13px] text-ink-500">
+        Check each receipt against <span class="font-semibold">{{ PAYMENT.account_number }}</span>
+        ({{ PAYMENT.bank }}) for {{ PAYMENT.amount_display }}. Confirming emails the
+        delegate their valid ticket.
+      </p>
+    </div>
+    <form method="get" class="flex gap-2">
+      <input type="search" name="q" value="{{ q }}" placeholder="Name, reference or transaction ref">
+      <button type="submit" class="btn btn-ghost">Search</button>
+      {% if q %}<a href="{% url 'dashboard:verify' %}" class="btn btn-ghost">Clear</a>{% endif %}
+    </form>
+  </div>
+</div>
+
+{% if page_obj.paginator.count %}
+<form method="post" action="{% url 'dashboard:bulk_confirm' %}" id="bulk-form">
+  {% csrf_token %}
+
+  <div class="card mt-6 flex flex-wrap items-center justify-between gap-3 bg-accent-2 px-6 py-4">
+    <label class="flex items-center gap-2 text-[13.5px] font-medium text-ink-700">
+      <input type="checkbox" id="check-all" class="h-4 w-4 rounded border-ink-300 text-accent-10">
+      Select all on this page
+    </label>
+    <button type="submit" class="btn btn-go"
+            onclick="return confirm('Confirm every selected delegate and email their tickets?');">
+      Confirm selected &amp; email tickets
+    </button>
+  </div>
+
+  <div class="mt-6 space-y-5">
+    {% for reg in page_obj %}
+    <div class="card overflow-hidden">
+      <div class="grid gap-0 lg:grid-cols-[1fr_1.1fr]">
+
+        <!-- Delegate details -->
+        <div class="p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <label class="flex items-start gap-2.5">
+                <input type="checkbox" name="pk" value="{{ reg.pk }}"
+                       class="mt-1.5 h-4 w-4 shrink-0 rounded border-ink-300 text-accent-10">
+                <span class="min-w-0">
+                  <a href="{% url 'dashboard:registration_detail' pk=reg.pk %}"
+                     class="font-display text-xl font-semibold text-accent-12 hover:text-accent-11">{{ reg.full_name }}</a>
+                  <span class="block font-mono text-[12.5px] text-ink-400">{{ reg.reference }}</span>
+                </span>
+              </label>
+            </div>
+            <span class="pill pill-pending shrink-0">Pending</span>
+          </div>
+
+          <dl class="mt-5 divide-y divide-ink-100 text-[14px]">
+            <div class="flex gap-4 py-2"><dt class="w-32 shrink-0 text-ink-400">Institution</dt><dd class="text-ink-800">{{ reg.institution_name }}</dd></div>
+            <div class="flex gap-4 py-2"><dt class="w-32 shrink-0 text-ink-400">Area Council</dt><dd class="text-ink-800">{{ reg.area_council_name }}</dd></div>
+            <div class="flex gap-4 py-2"><dt class="w-32 shrink-0 text-ink-400">Delegate</dt><dd class="text-ink-800">{{ reg.get_gender_display }}{% if reg.level %} &middot; {{ reg.level }}{% endif %}</dd></div>
+            <div class="flex gap-4 py-2"><dt class="w-32 shrink-0 text-ink-400">Email</dt><dd class="break-all text-ink-800">{{ reg.email }}</dd></div>
+            <div class="flex gap-4 py-2"><dt class="w-32 shrink-0 text-ink-400">Phone</dt><dd class="text-ink-800">{{ reg.phone }}</dd></div>
+            <div class="flex gap-4 py-2">
+              <dt class="w-32 shrink-0 text-ink-400">Transaction ref</dt>
+              <dd class="text-ink-800">{% if reg.payment_reference %}<span class="font-mono">{{ reg.payment_reference }}</span>{% else %}<span class="text-ink-400">not supplied</span>{% endif %}</dd>
+            </div>
+            <div class="flex gap-4 py-2"><dt class="w-32 shrink-0 text-ink-400">Registered</dt><dd class="text-ink-800">{{ reg.created_at|date:"j M Y, H:i" }}</dd></div>
+            {% if reg.medical_notes %}
+            <div class="flex gap-4 py-2"><dt class="w-32 shrink-0 text-ink-400">Medical</dt><dd class="text-amber-800">{{ reg.medical_notes }}</dd></div>
+            {% endif %}
+          </dl>
+        </div>
+
+        <!-- Receipt + actions -->
+        <div class="border-t border-ink-100 bg-ink-50 p-6 lg:border-l lg:border-t-0">
+          <p class="mb-3 text-[11px] font-semibold uppercase tracking-[.1em] text-ink-400">Uploaded receipt</p>
+          {% if reg.receipt %}
+          <a href="{{ reg.receipt.url }}" target="_blank" rel="noopener" class="block">
+            <img src="{{ reg.receipt.url }}" alt="Receipt for {{ reg.reference }}"
+                 class="max-h-72 w-full rounded-xl border border-ink-200 bg-white object-contain">
+          </a>
+          <p class="mt-2 text-[12.5px] text-ink-500">
+            <a href="{{ reg.receipt.url }}" target="_blank" rel="noopener" class="font-semibold text-accent-11 hover:underline">Open full size &rarr;</a>
+          </p>
+          {% else %}
+          <div class="flex h-48 items-center justify-center rounded-xl border border-dashed border-ink-300 bg-white text-center text-[13.5px] text-ink-500">
+            No receipt on this registration.
+          </div>
+          {% endif %}
+
+          {% comment %} Each decision is its own form, posting to the delegate's
+             own page, so it cannot be confused with the bulk selection above.
+          {% endcomment %}
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button type="submit" form="confirm-{{ reg.pk }}" class="btn btn-go">Confirm &amp; email ticket</button>
+            <button type="button" class="btn btn-danger" data-reject="{{ reg.pk }}">Reject</button>
+            <a href="{% url 'dashboard:registration_detail' pk=reg.pk %}" class="btn btn-ghost">Full record</a>
+          </div>
+
+          <div id="reject-box-{{ reg.pk }}" class="mt-4 hidden rounded-xl border border-red-200 bg-red-50 p-4">
+            <label for="note-{{ reg.pk }}" class="mb-1.5 block text-[12.5px] font-semibold text-red-900">
+              Why? This is sent to the delegate.
+            </label>
+            <input type="text" id="note-{{ reg.pk }}" form="reject-{{ reg.pk }}" name="review_note"
+                   maxlength="255" placeholder="e.g. The receipt shows ₦2,000, not ₦3,000.">
+            <div class="mt-3 flex gap-2">
+              <button type="submit" form="reject-{{ reg.pk }}" class="btn btn-danger">Reject &amp; notify</button>
+              <button type="button" class="btn btn-ghost" data-reject-cancel="{{ reg.pk }}">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% include "dashboard/_pagination.html" %}
+</form>
+
+{% comment %} The per-delegate action forms live outside the bulk form: HTML
+   forbids nesting, and `form=` on the buttons above wires them up.
+{% endcomment %}
+{% for reg in page_obj %}
+<form id="confirm-{{ reg.pk }}" method="post" action="{% url 'dashboard:registration_detail' pk=reg.pk %}" class="hidden">
+  {% csrf_token %}<input type="hidden" name="action" value="confirm">
+</form>
+<form id="reject-{{ reg.pk }}" method="post" action="{% url 'dashboard:registration_detail' pk=reg.pk %}" class="hidden">
+  {% csrf_token %}<input type="hidden" name="action" value="reject">
+</form>
+{% endfor %}
+
+{% else %}
+<div class="card mt-6 p-16 text-center">
+  <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent-3">
+    <svg class="h-7 w-7 text-accent-11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <p class="mt-5 font-display text-xl font-semibold text-accent-12">
+    {% if q %}Nothing pending matches &ldquo;{{ q }}&rdquo;.{% else %}The queue is clear.{% endif %}
+  </p>
+  <p class="mt-2 text-[14px] text-ink-500">
+    {% if q %}<a href="{% url 'dashboard:verify' %}" class="font-semibold text-accent-11 hover:underline">Show the whole queue</a>
+    {% else %}Every payment has been reviewed. New registrations appear here automatically.{% endif %}
+  </p>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Select-all for the bulk confirm.
+  (function () {
+    var all = document.getElementById('check-all');
+    if (!all) return;
+    all.addEventListener('change', function () {
+      document.querySelectorAll('#bulk-form input[name="pk"]').forEach(function (box) {
+        box.checked = all.checked;
+      });
+    });
+  })();
+
+  // Rejecting asks for a reason, because the delegate is told what to fix.
+  document.querySelectorAll('[data-reject]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var box = document.getElementById('reject-box-' + btn.dataset.reject);
+      if (!box) return;
+      box.classList.remove('hidden');
+      var input = box.querySelector('input');
+      if (input) input.focus();
+    });
+  });
+  document.querySelectorAll('[data-reject-cancel]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var box = document.getElementById('reject-box-' + btn.dataset.rejectCancel);
+      if (box) box.classList.add('hidden');
+    });
+  });
+</script>
+{% endblock %}

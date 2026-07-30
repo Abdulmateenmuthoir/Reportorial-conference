@@ -1,0 +1,17 @@
+{# Uses Django's built-in {% querystring %} so filters survive paging. #}
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="flex items-center justify-between gap-4 border-t border-ink-100 px-6 py-4 text-[13.5px]">
+  <p class="text-ink-500">
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    &middot; {{ page_obj.paginator.count }} total
+  </p>
+  <div class="flex gap-2">
+    {% if page_obj.has_previous %}
+      <a href="{% querystring page=page_obj.previous_page_number %}" class="btn btn-ghost">Previous</a>
+    {% endif %}
+    {% if page_obj.has_next %}
+      <a href="{% querystring page=page_obj.next_page_number %}" class="btn btn-ghost">Next</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}

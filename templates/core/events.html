@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Camp Schedule | {{ COHIC.short_name }}{% endblock %}
+{% block splash %}{% endblock %}
+
+{% block content %}
+<section class="border-b border-ink-100 bg-accent-1">
+  <div class="mx-auto max-w-container px-6 py-16 lg:py-20">
+    <div class="max-w-3xl">
+      <p class="eyebrow">Schedule</p>
+      <h1 class="mt-3 font-display text-4xl font-semibold leading-tight tracking-tight text-accent-12 lg:text-5xl">
+        Four days at the camp
+      </h1>
+      <p class="mt-5 text-lg leading-relaxed text-ink-600">
+        {{ COHIC.date_display_long }} &middot; {{ COHIC.venue }}, {{ COHIC.venue_city }}
+      </p>
+    </div>
+
+    <!-- Day jump links -->
+    <div class="mt-10 flex flex-wrap gap-2">
+      {% for number, label, date in CAMP_DAYS %}
+      <a href="#day-{{ number }}"
+         class="rounded-full border border-ink-200 bg-white px-4 py-2 text-[13.5px] font-semibold text-ink-700 transition hover:border-accent-9 hover:text-accent-11">
+        {{ label }} <span class="font-normal text-ink-400">&middot; {{ date }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Places & availability -->
+{% if sessions %}
+<section class="bg-white">
+  <div class="mx-auto max-w-container px-6 py-16">
+    <div class="mb-10">
+      <p class="eyebrow">Register for</p>
+      <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-accent-12">Places &amp; availability</h2>
+    </div>
+    <div class="grid gap-5 md:grid-cols-2">
+      {% for session in sessions %}
+      <div class="rounded-2xl border border-ink-100 p-7">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h3 class="font-display text-xl font-semibold text-accent-12">{{ session.name }}</h3>
+            <p class="mt-1 text-[14px] text-ink-500">{{ session.starts_at_label }}{% if session.venue %} &middot; {{ session.venue }}{% endif %}</p>
+          </div>
+          {% if session.is_full %}
+          <span class="shrink-0 rounded-full bg-red-50 px-3 py-1 text-[11.5px] font-semibold uppercase tracking-wide text-red-700">Full</span>
+          {% else %}
+          <span class="shrink-0 rounded-full bg-accent-3 px-3 py-1 text-[11.5px] font-semibold uppercase tracking-wide text-accent-11">Open</span>
+          {% endif %}
+        </div>
+
+        {% if session.description %}<p class="mt-4 text-[14.5px] leading-relaxed text-ink-600">{{ session.description }}</p>{% endif %}
+
+        <div class="mt-6">
+          <div class="flex items-center justify-between text-[13px]">
+            <span class="text-ink-500">{{ session.confirmed_count }} registered</span>
+            <span class="font-semibold text-accent-11">{{ session.seats_left }} of {{ session.capacity }} places left</span>
+          </div>
+          <div class="mt-2 h-2 overflow-hidden rounded-full bg-ink-100">
+            <div class="h-full rounded-full bg-accent-9" style="width: {{ session.percent_filled }}%"></div>
+          </div>
+        </div>
+
+        {% if not session.is_full %}
+        <a href="{% url 'registration:register' %}" class="mt-6 inline-block rounded-xl bg-black px-5 py-3 text-[14.5px] font-semibold text-white transition hover:bg-accent-12">Register for {{ COHIC.fee_display }}</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Day-by-day timeline -->
+<section class="border-t border-ink-100 bg-accent-1">
+  <div class="mx-auto max-w-container px-6 py-16">
+    <div class="mb-12 max-w-2xl">
+      <p class="eyebrow">Day by day</p>
+      <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-accent-12">Order of proceedings</h2>
+      <p class="mt-3 text-[15.5px] leading-relaxed text-ink-600">
+        The running order for each day of the camp. Times may shift slightly on the
+        ground; the Unit will announce any change at the camp.
+      </p>
+    </div>
+
+    <div class="space-y-12">
+      {% for number, label, date, items in days %}
+      <div id="day-{{ number }}" class="scroll-mt-28">
+        <div class="mb-7 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-accent-5 pb-4">
+          <h3 class="font-display text-2xl font-semibold text-accent-12">{{ label }}</h3>
+          <p class="text-[14.5px] font-medium text-accent-11">{{ date }} 2026</p>
+          {% if items %}
+          <p class="ml-auto text-[13px] text-ink-500">{{ items|length }} item{{ items|length|pluralize }}</p>
+          {% endif %}
+        </div>
+
+        {% if items %}
+        <ol class="relative border-l-2 border-accent-5 pl-8">
+          {% for item in items %}
+          <li class="reveal relative pb-9 last:pb-0">
+            <span class="absolute -left-[2.35rem] flex h-4 w-4 items-center justify-center rounded-full border-2 border-accent-9 bg-white"></span>
+            <p class="text-[12.5px] font-semibold uppercase tracking-[.1em] text-accent-10">{{ item.time_label }}</p>
+            <h4 class="mt-1.5 font-display text-xl font-semibold text-accent-12">{{ item.title }}</h4>
+            {% if item.description %}<p class="mt-1.5 text-[14.5px] leading-relaxed text-ink-600">{{ item.description }}</p>{% endif %}
+            {% if item.venue %}<p class="mt-1.5 text-[13px] text-ink-400">{{ item.venue }}</p>{% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <div class="rounded-2xl border border-dashed border-ink-200 bg-white p-10 text-center">
+          <p class="text-[14.5px] text-ink-500">The programme for {{ label|lower }} is being finalised.</p>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Speakers & topics -->
+{% if speakers %}
+<section class="border-t border-ink-100 bg-white">
+  <div class="mx-auto max-w-container px-6 py-16">
+    <div class="mb-10 max-w-2xl">
+      <p class="eyebrow">The faculty</p>
+      <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-accent-12">Speakers &amp; their topics</h2>
+      <p class="mt-3 text-[15.5px] leading-relaxed text-ink-600">
+        Each speaker at the convention is assigned a topic ahead of the camp.
+      </p>
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {% for speaker in speakers %}
+      <div class="flex gap-5 rounded-2xl border border-ink-100 bg-accent-1 p-6">
+        <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-3">
+          {% if speaker.image %}<img src="{{ speaker.image.url }}" alt="{{ speaker.name }}" class="h-full w-full object-cover">
+          {% else %}<span class="font-display text-lg font-semibold text-accent-11">{{ speaker.name|slice:":1" }}</span>{% endif %}
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-[.12em] text-accent-10">{{ speaker.get_role_display }}</p>
+          <h3 class="mt-1 font-display text-[17px] font-semibold leading-snug text-accent-12">{{ speaker.name }}</h3>
+          {% if speaker.title %}<p class="mt-0.5 text-[13px] leading-snug text-ink-500">{{ speaker.title }}</p>{% endif %}
+          {% if speaker.topic %}
+          <p class="mt-3 text-[13.5px] font-medium italic leading-snug text-accent-11">&ldquo;{{ speaker.topic }}&rdquo;</p>
+          {% endif %}
+          {% if speaker.day_label %}
+          <p class="mt-2 text-[12px] font-semibold uppercase tracking-wide text-ink-400">{{ speaker.day_label }}</p>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="bg-accent-12">
+  <div class="mx-auto max-w-container px-6 py-16 text-center">
+    <h2 class="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">Be at the camp</h2>
+    <p class="mx-auto mt-4 max-w-xl text-[15.5px] leading-relaxed text-accent-5">
+      {{ COHIC.date_display }} &middot; {{ COHIC.venue }}. {{ COHIC.fee_display }} per
+      delegate, for all four days.
+    </p>
+    <a href="{% url 'registration:register' %}" class="mt-8 inline-block rounded-xl bg-white px-7 py-3.5 text-[15px] font-semibold text-accent-12 transition hover:bg-accent-3">Register now</a>
+  </div>
+</section>
+{% endblock %}

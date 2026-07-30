@@ -1,0 +1,239 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Check-in{% endblock %}
+{% block heading %}Check-in station{% endblock %}
+
+{% block content %}
+
+<div class="grid gap-3 sm:grid-cols-4">
+  <div class="card p-5">
+    <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-ink-400">Present</p>
+    <p class="mt-1 font-display text-4xl font-semibold text-accent-12">{{ counts.checked_in }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-ink-400">Expected</p>
+    <p class="mt-1 font-display text-4xl font-semibold text-ink-700">{{ counts.confirmed }}</p>
+    <p class="mt-1 text-[12.5px] text-ink-500">confirmed delegates</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-ink-400">Still pending</p>
+    <p class="mt-1 font-display text-4xl font-semibold {% if counts.pending %}text-amber-700{% else %}text-ink-700{% endif %}">{{ counts.pending }}</p>
+    <p class="mt-1 text-[12.5px] text-ink-500">
+      {% if counts.pending %}<a href="{% url 'dashboard:verify' %}" class="font-semibold text-accent-11 hover:underline">not admissible &rarr;</a>{% else %}none{% endif %}
+    </p>
+  </div>
+  <div class="card p-5">
+    <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-ink-400">Registered</p>
+    <p class="mt-1 font-display text-4xl font-semibold text-ink-700">{{ counts.total }}</p>
+  </div>
+</div>
+
+{% if counts.pending %}
+<div class="card mt-6 border-amber-300 bg-amber-50 p-5">
+  <p class="text-[13.5px] leading-relaxed text-amber-900">
+    <span class="font-semibold">{{ counts.pending }} delegate{{ counts.pending|pluralize }} still unverified.</span>
+    A pending ticket does not admit anyone. If one is scanned, this station will
+    refuse it and send the delegate to the registration desk to settle payment first.
+  </p>
+</div>
+{% endif %}
+
+<!-- Scan a ticket without leaving this page -->
+<div class="card mt-6 overflow-hidden">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 p-5">
+    <div>
+      <h2 class="font-display text-lg font-semibold text-accent-12">Scan a ticket</h2>
+      <p class="mt-0.5 text-[13px] text-ink-500">Point the camera at the delegate's QR. Confirmed delegates are checked in on the spot.</p>
+    </div>
+    <div class="flex gap-2">
+      <button id="scan-start" type="button" class="btn btn-primary px-6">Start camera</button>
+      <button id="scan-stop" type="button" class="btn btn-ghost hidden">Stop</button>
+    </div>
+  </div>
+
+  <div id="scan-panel" class="hidden p-5">
+    <div id="scan-reader" class="mx-auto max-w-md overflow-hidden rounded-xl border border-ink-200"></div>
+    <p id="scan-note" class="mt-3 text-center text-[13.5px] text-ink-500">Starting camera&hellip;</p>
+  </div>
+
+  <form id="scan-form" method="post" class="hidden">
+    {% csrf_token %}
+    <input type="hidden" name="ticket_uid" id="scan-uid">
+  </form>
+</div>
+
+<!-- Search: the fallback when someone has lost their ticket email -->
+<div class="card mt-6 p-6">
+  <form method="get" class="flex flex-wrap gap-3">
+    <input type="search" name="q" value="{{ q }}" autofocus autocomplete="off"
+           placeholder="Reference, name, phone or email"
+           class="min-w-[16rem] flex-1 !text-lg">
+    <button type="submit" class="btn btn-primary px-8">Find</button>
+    {% if q %}<a href="{% url 'dashboard:check_in_station' %}" class="btn btn-ghost">Clear</a>{% endif %}
+  </form>
+  <p class="mt-3 text-[13px] text-ink-500">
+    For a delegate who cannot find their ticket email. Surname alone usually finds them.
+  </p>
+
+  {% if q %}
+    <div class="mt-5 divide-y divide-ink-100 border-t border-ink-100">
+      {% for r in results %}
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+        <div class="min-w-0">
+          <p class="font-medium text-accent-12">
+            {{ r.full_name }}
+            <span class="ml-2 pill
+              {% if r.status == 'pending' %}pill-pending
+              {% elif r.status == 'confirmed' %}pill-confirmed
+              {% elif r.status == 'checked_in' %}pill-checked
+              {% else %}pill-cancelled{% endif %}">
+              {% if r.status == 'checked_in' %}in at {{ r.checked_in_at|date:"H:i" }}{% else %}{{ r.get_status_display }}{% endif %}
+            </span>
+          </p>
+          <p class="text-[13px] text-ink-500">
+            <span class="font-mono">{{ r.reference }}</span>
+            &middot; {{ r.get_gender_display }}
+            &middot; {{ r.institution_name|truncatechars:34 }}
+          </p>
+          {% if r.medical_notes %}
+          <p class="mt-1 text-[12.5px] font-medium text-amber-700">Medical: {{ r.medical_notes }}</p>
+          {% endif %}
+        </div>
+        <div class="flex shrink-0 gap-2">
+          <a href="{% url 'dashboard:registration_detail' pk=r.pk %}" class="btn btn-ghost">Details</a>
+          {% if r.status == 'confirmed' %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="pk" value="{{ r.pk }}">
+            <button type="submit" class="btn btn-go px-6">Check in</button>
+          </form>
+          {% elif r.status == 'pending' %}
+          <form method="post" action="{% url 'dashboard:registration_detail' pk=r.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="confirm">
+            <button type="submit" class="btn btn-primary px-4">Verify &amp; confirm</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <p class="py-8 text-center text-ink-500">
+        Nobody matches &ldquo;{{ q }}&rdquo;. Try surname only, or the phone number.
+      </p>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <div class="card p-6">
+    <h2 class="mb-4 font-display text-lg font-semibold text-accent-12">Arrivals</h2>
+    <div class="space-y-4">
+      {% for s in sessions %}
+      <div>
+        <div class="mb-1.5 flex justify-between text-[13.5px]">
+          <span class="font-medium text-ink-800">{{ s.name }}</span>
+          <span class="text-ink-500"><span class="font-semibold text-accent-12">{{ s.present }}</span> of {{ s.verified_count }} confirmed</span>
+        </div>
+        <div class="h-2 overflow-hidden rounded-full bg-ink-100">
+          <div class="h-full rounded-full bg-accent-9"
+               style="width: {% if s.verified_count %}{% widthratio s.present s.verified_count 100 %}{% else %}0{% endif %}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card p-6">
+    <h2 class="mb-4 font-display text-lg font-semibold text-accent-12">Just arrived</h2>
+    <ul class="divide-y divide-ink-100">
+      {% for r in recent %}
+      <li class="flex items-center justify-between gap-3 py-2.5 text-[14px]">
+        <span class="min-w-0">
+          <span class="block font-medium text-ink-800">{{ r.full_name }}</span>
+          <span class="block text-[12.5px] text-ink-400">{{ r.institution_name|truncatechars:30 }}</span>
+        </span>
+        <span class="shrink-0 text-[13px] text-ink-400">{{ r.checked_in_at|date:"H:i" }}</span>
+      </li>
+      {% empty %}
+      <li class="py-8 text-center text-[14px] text-ink-500">Nobody has checked in yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(function () {
+  var startBtn = document.getElementById('scan-start');
+  var stopBtn  = document.getElementById('scan-stop');
+  var panel    = document.getElementById('scan-panel');
+  var note     = document.getElementById('scan-note');
+  var form     = document.getElementById('scan-form');
+  var uidInput = document.getElementById('scan-uid');
+  if (!startBtn) return;
+
+  // The QR encodes the ticket URL; we only need the uuid at the end of it.
+  var UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+  var scanner = null;
+  var handled = false;          // one submit per scan session
+
+  function fail(msg) {
+    panel.classList.remove('hidden');
+    note.textContent = msg;
+    note.className = 'mt-3 text-center text-[13.5px] font-medium text-red-700';
+  }
+
+  startBtn.addEventListener('click', function () {
+    if (typeof Html5Qrcode === 'undefined') {
+      fail('Scanner did not load. Use the search box below to check people in.');
+      return;
+    }
+    var secure = location.protocol === 'https:' ||
+                 location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+    if (!secure) {
+      fail('Cameras only work over HTTPS. Use the search box below instead.');
+      return;
+    }
+
+    handled = false;
+    panel.classList.remove('hidden');
+    startBtn.classList.add('hidden');
+    stopBtn.classList.remove('hidden');
+    note.textContent = 'Starting camera…';
+    note.className = 'mt-3 text-center text-[13.5px] text-ink-500';
+
+    scanner = new Html5Qrcode('scan-reader');
+    scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 240, height: 240 } },
+      function (text) {
+        if (handled) return;
+        var m = String(text).match(UUID);
+        if (!m) { note.textContent = 'That is not a COHIC ticket.'; return; }
+        handled = true;
+        note.textContent = 'Ticket read. Checking in…';
+        uidInput.value = m[0];
+        scanner.stop().catch(function () {}).then(function () { form.submit(); });
+      },
+      function () { /* per-frame misses are normal; ignore */ }
+    ).then(function () {
+      note.textContent = 'Hold the QR steady inside the box.';
+    }).catch(function () {
+      startBtn.classList.remove('hidden');
+      stopBtn.classList.add('hidden');
+      fail('Could not open the camera. Allow camera access, or use the search box below.');
+    });
+  });
+
+  stopBtn.addEventListener('click', function () {
+    if (scanner) scanner.stop().catch(function () {});
+    panel.classList.add('hidden');
+    stopBtn.classList.add('hidden');
+    startBtn.classList.remove('hidden');
+  });
+})();
+</script>
+{% endblock %}

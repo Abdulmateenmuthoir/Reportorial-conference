@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Press &amp; News | {{ COHIC.short_name }}{% endblock %}
+{% block splash %}{% endblock %}
+
+{% block content %}
+<section class="border-b border-ink-100 bg-accent-1">
+  <div class="mx-auto max-w-container px-6 py-16">
+    <p class="eyebrow">Press</p>
+    <h1 class="mt-3 font-display text-4xl font-semibold tracking-tight text-accent-12 lg:text-5xl">News &amp; announcements</h1>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-600">
+      Updates from the convention and the {{ COHIC.organiser_unit }}, published by
+      the {{ COHIC.committee }}.
+    </p>
+  </div>
+</section>
+
+<section class="bg-white">
+  <div class="mx-auto max-w-container px-6 py-16">
+    <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+      {% for post in posts %}
+      <article class="reveal group flex flex-col">
+        <a href="{% url 'core:post_detail' post.slug %}" class="block overflow-hidden rounded-2xl bg-accent-3">
+          {% if post.image %}
+          <img src="{{ post.image.url }}" alt="{{ post.title }}" class="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105">
+          {% else %}
+          <div class="flex aspect-[16/10] items-center justify-center bg-gradient-to-br from-accent-3 to-accent-5">
+            <img src="{% static 'img/Logo.png' %}" alt="" class="h-20 w-20 opacity-90">
+          </div>
+          {% endif %}
+        </a>
+        <div class="mt-5 flex flex-1 flex-col">
+          <div class="flex items-center gap-2 text-[12px] text-ink-400">
+            <span class="font-semibold uppercase tracking-wider text-accent-11">{{ post.category }}</span><span>&middot;</span>
+            <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"F d, Y" }}</time>
+          </div>
+          <h2 class="mt-2.5 font-display text-xl font-semibold leading-snug text-accent-12">
+            <a href="{% url 'core:post_detail' post.slug %}" class="transition hover:text-accent-10">{{ post.title }}</a>
+          </h2>
+          <p class="mt-2.5 line-clamp-3 flex-1 text-[14.5px] leading-relaxed text-ink-600">{{ post.excerpt }}</p>
+          <a href="{% url 'core:post_detail' post.slug %}" class="mt-4 w-fit text-[14px] font-semibold text-accent-11 underline underline-offset-4 hover:text-accent-9">Read more</a>
+        </div>
+      </article>
+      {% empty %}
+      <div class="col-span-full rounded-2xl border border-dashed border-ink-200 p-16 text-center">
+        <p class="font-display text-xl text-ink-500">No posts published yet.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if instance %}Edit{% else %}Add{% endif %} {{ cfg.singular }}{% endblock %}
+{% block heading %}{% if instance %}Edit {{ cfg.singular }}{% else %}Add {{ cfg.singular }}{% endif %}{% endblock %}
+
+{% block content %}
+<a href="{% url 'dashboard:content_list' slug=slug %}" class="mb-4 inline-block text-[13.5px] font-semibold text-accent-11 hover:underline">&larr; {{ cfg.label }}</a>
+
+<div class="max-w-3xl">
+  <form method="post" enctype="multipart/form-data" class="card p-6">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-800">
+      {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <div class="space-y-5">
+      {% for field in form %}
+      <div>
+        <label for="{{ field.id_for_label }}" class="mb-1.5 block text-[13.5px] font-semibold text-ink-700">
+          {{ field.label }}{% if field.field.required %}<span class="text-accent-10"> *</span>{% endif %}
+        </label>
+
+        {% if field.field.widget.input_type == 'checkbox' %}
+          <div class="flex items-center gap-2.5">
+            {{ field }}
+            {% if field.help_text %}<span class="text-[13px] text-ink-500">{{ field.help_text }}</span>{% endif %}
+          </div>
+        {% else %}
+          {{ field }}
+          {% if field.help_text %}<p class="mt-1.5 text-[13px] text-ink-500">{{ field.help_text }}</p>{% endif %}
+        {% endif %}
+
+        {% for error in field.errors %}
+        <p class="mt-1.5 text-[13px] font-medium text-red-700">{{ error }}</p>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-ink-100 pt-6">
+      <button type="submit" class="btn btn-primary px-8">
+        {% if instance %}Save changes{% else %}Add {{ cfg.singular }}{% endif %}
+      </button>
+      <a href="{% url 'dashboard:content_list' slug=slug %}" class="btn btn-ghost">Cancel</a>
+
+      {% if instance %}
+      <a href="{% url 'dashboard:content_delete' slug=slug pk=instance.pk %}"
+         class="btn btn-danger ml-auto">Delete</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

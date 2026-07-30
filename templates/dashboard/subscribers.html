@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Subscribers{% endblock %}
+{% block heading %}Newsletter subscribers{% endblock %}
+
+{% block content %}
+<div class="card overflow-hidden">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-6 py-4">
+    <p class="text-[13.5px] text-ink-600"><span class="font-semibold text-ink-800">{{ total }}</span> subscriber{{ total|pluralize }}</p>
+    <a href="{% querystring export='csv' %}" class="btn btn-ghost">Export CSV</a>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-[14px]">
+      <thead class="bg-ink-50">
+        <tr><th class="px-6 py-3">Name</th><th class="px-6 py-3">Email</th><th class="px-6 py-3">Subscribed</th></tr>
+      </thead>
+      <tbody class="divide-y divide-ink-100">
+        {% for s in page_obj %}
+        <tr class="hover:bg-accent-1">
+          <td class="px-6 py-3 font-medium text-accent-12">{{ s.full_name|default:"-" }}</td>
+          <td class="px-6 py-3 text-ink-600"><a href="mailto:{{ s.email }}" class="hover:text-accent-11">{{ s.email }}</a></td>
+          <td class="px-6 py-3 text-ink-500">{{ s.subscribed_at|date:"j M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="px-6 py-12 text-center text-ink-500">Nobody has subscribed yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "dashboard/_pagination.html" %}
+</div>
+{% endblock %}

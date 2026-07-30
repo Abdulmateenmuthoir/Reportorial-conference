@@ -1,0 +1,538 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- ══ BANNER ═════════════════════════════════════════════════════
+     Sits directly under the nav. Drop the artwork at static/img/banner.jpg;
+     until it exists the venue photograph stands in, and if that is missing
+     too the section falls back to flat accent-12. ═══════════════════════ -->
+<section class="relative overflow-hidden bg-accent-12">
+  <img src="{% static 'img/banner.jpg' %}" alt="" aria-hidden="true"
+       onerror="this.remove()"
+       class="absolute inset-0 h-full w-full object-cover object-center">
+  <div class="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/70"></div>
+
+  <div class="relative mx-auto flex min-h-[58vh] max-w-container flex-col items-center justify-center px-6 py-20 text-center sm:min-h-[70vh] sm:py-28">
+    <img src="{% static 'img/Logo.png' %}" alt="{{ COHIC.organiser_full }}"
+         width="144" height="144"
+         class="hero-in h-28 w-28 drop-shadow-2xl sm:h-36 sm:w-36">
+
+    <p class="hero-in-2 mt-8 font-display text-4xl font-semibold tracking-tight text-white [text-shadow:0_2px_18px_rgba(0,0,0,.45)] sm:text-5xl lg:text-6xl">
+      You are welcome.
+    </p>
+    <p class="hero-in-3 mt-4 text-lg font-medium text-white/85 [text-shadow:0_2px_12px_rgba(0,0,0,.5)] sm:text-xl">
+      {{ COHIC.name }}
+    </p>
+    <p class="hero-in-3 mt-6 rounded-full border border-white/25 bg-white/10 px-5 py-2 text-[13.5px] font-medium text-white backdrop-blur-sm">
+      {{ COHIC.venue }}
+    </p>
+  </div>
+</section>
+
+<!-- ══ HERO ═══════════════════════════════════════════════════════ -->
+<section class="relative overflow-hidden bg-accent-1">
+  <div class="pointer-events-none absolute -right-32 -top-40 h-[34rem] w-[34rem] rounded-full bg-accent-3 blur-3xl opacity-60"></div>
+  <div class="pointer-events-none absolute -bottom-56 -left-40 h-[30rem] w-[30rem] rounded-full bg-accent-2 blur-3xl"></div>
+
+  <div class="relative mx-auto max-w-container px-6 py-20 lg:py-28">
+    <div class="grid items-center gap-14 lg:grid-cols-[1.15fr_1fr]">
+
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-full border border-accent-6 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-accent-11">
+          <span class="h-1.5 w-1.5 rounded-full bg-accent-9"></span>
+          {{ COHIC.edition }} &middot; Registration open
+        </span>
+
+        <h1 class="mt-6 font-display text-[2.75rem] font-semibold leading-[1.08] tracking-tight text-accent-12 sm:text-6xl lg:text-[4.1rem]">
+          COHIC<br>{{ COHIC.year }}
+        </h1>
+
+        <p class="mt-4 font-display text-2xl italic text-accent-11 sm:text-3xl">
+          &ldquo;{{ COHIC.theme }}&rdquo;
+        </p>
+
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-600">
+          The <span class="font-medium text-ink-800">{{ COHIC.name }}</span> is the
+          annual gathering of Muslim students from every higher institution in Oyo
+          State: four residential days of lectures, tarbiyyah, technology and
+          the friendships that outlast a campus.
+        </p>
+
+        <div class="mt-9 flex flex-wrap items-center gap-3">
+          <a href="{% url 'registration:register' %}" class="rounded-xl bg-black px-7 py-3.5 text-[15px] font-semibold text-white transition hover:bg-accent-12">
+            Register as a delegate
+          </a>
+          <a href="{% url 'core:events' %}" class="rounded-xl border border-ink-200 bg-white px-7 py-3.5 text-[15px] font-semibold text-ink-800 transition hover:border-accent-9 hover:text-accent-11">
+            View the schedule
+          </a>
+        </div>
+
+        <div class="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-accent-5 pt-7">
+          <div>
+            <p class="font-display text-2xl font-semibold text-accent-12">{{ COHIC.duration_days }}</p>
+            <p class="text-[13px] text-ink-500">Days, residential</p>
+          </div>
+          <div>
+            <p class="font-display text-2xl font-semibold text-accent-12">{{ institutions_count|default:"40" }}+</p>
+            <p class="text-[13px] text-ink-500">Institutions</p>
+          </div>
+          <div>
+            <p class="font-display text-2xl font-semibold text-accent-12">{{ total_capacity|default:"1,000" }}</p>
+            <p class="text-[13px] text-ink-500">Delegate places</p>
+          </div>
+          <div>
+            <p class="font-display text-2xl font-semibold text-accent-12">{{ COHIC.fee_display }}</p>
+            <p class="text-[13px] text-ink-500">Per delegate</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Countdown card -->
+      <div class="rounded-3xl border border-accent-5 bg-white p-8 shadow-sm lg:p-9">
+        <p class="eyebrow">Counting down to</p>
+        <p class="mt-2 font-display text-2xl font-semibold leading-snug text-accent-12">
+          {{ COHIC.date_display_long }}
+        </p>
+
+        <div id="countdown" class="mt-7 grid grid-cols-4 gap-2.5" data-target="{{ COHIC.date_iso }}">
+          <div class="rounded-2xl bg-accent-2 px-2 py-4 text-center">
+            <p data-cd="days" class="font-display text-[1.6rem] font-semibold tabular-nums text-accent-12">--</p>
+            <p class="mt-1 text-[10.5px] font-semibold uppercase tracking-[.1em] text-ink-500">Days</p>
+          </div>
+          <div class="rounded-2xl bg-accent-2 px-2 py-4 text-center">
+            <p data-cd="hours" class="font-display text-[1.6rem] font-semibold tabular-nums text-accent-12">--</p>
+            <p class="mt-1 text-[10.5px] font-semibold uppercase tracking-[.1em] text-ink-500">Hours</p>
+          </div>
+          <div class="rounded-2xl bg-accent-2 px-2 py-4 text-center">
+            <p data-cd="minutes" class="font-display text-[1.6rem] font-semibold tabular-nums text-accent-12">--</p>
+            <p class="mt-1 text-[10.5px] font-semibold uppercase tracking-[.1em] text-ink-500">Mins</p>
+          </div>
+          <div class="rounded-2xl bg-accent-12 px-2 py-4 text-center">
+            <p data-cd="seconds" class="font-display text-[1.6rem] font-semibold tabular-nums text-white">--</p>
+            <p class="mt-1 text-[10.5px] font-semibold uppercase tracking-[.1em] text-accent-7">Secs</p>
+          </div>
+        </div>
+
+        <dl class="mt-7 space-y-3.5 border-t border-ink-100 pt-6 text-[14px]">
+          <div class="flex gap-3">
+            <dt class="w-20 shrink-0 text-ink-400">Arrival</dt>
+            <dd class="font-medium text-ink-800">{{ COHIC.arrival_time }}</dd>
+          </div>
+          <div class="flex gap-3">
+            <dt class="w-20 shrink-0 text-ink-400">Venue</dt>
+            <dd class="font-medium text-ink-800">{{ COHIC.venue }}</dd>
+          </div>
+          <div class="flex gap-3">
+            <dt class="w-20 shrink-0 text-ink-400">Lodging</dt>
+            <dd class="font-medium text-ink-800">On site, delegates sleep at the camp</dd>
+          </div>
+          <div class="flex gap-3">
+            <dt class="w-20 shrink-0 text-ink-400">Open to</dt>
+            <dd class="font-medium text-ink-800">{{ COHIC.scope }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONVENTION DETAILS ═════════════════════════════════════════ -->
+<section class="border-y border-ink-100 bg-white">
+  <div class="mx-auto max-w-container px-6 py-16 lg:py-20">
+    <div class="reveal mb-12 max-w-2xl">
+      <p class="eyebrow">The details</p>
+      <h2 class="mt-3 font-display text-4xl font-semibold tracking-tight text-accent-12">
+        Everything you need to know
+      </h2>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="reveal rounded-2xl border border-ink-100 bg-accent-1 p-7 transition hover:border-accent-7">
+        <svg class="h-7 w-7 text-accent-9" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18" stroke-linecap="round"/></svg>
+        <p class="mt-5 text-[11px] font-semibold uppercase tracking-[.12em] text-ink-400">Dates</p>
+        <p class="mt-1.5 font-display text-lg font-semibold leading-snug text-accent-12">{{ COHIC.date_display }}</p>
+        <p class="mt-1 text-[13px] text-ink-500">{{ COHIC.duration_days }} days, residential</p>
+      </div>
+
+      <div class="reveal rounded-2xl border border-ink-100 bg-accent-1 p-7 transition hover:border-accent-7">
+        <svg class="h-7 w-7 text-accent-9" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <p class="mt-5 text-[11px] font-semibold uppercase tracking-[.12em] text-ink-400">Venue</p>
+        <p class="mt-1.5 font-display text-lg font-semibold leading-snug text-accent-12">{{ COHIC.venue }}</p>
+        <p class="mt-1 text-[13px] text-ink-500">{{ COHIC.venue_city }}</p>
+      </div>
+
+      <div class="reveal rounded-2xl border border-ink-100 bg-accent-1 p-7 transition hover:border-accent-7">
+        <svg class="h-7 w-7 text-accent-9" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3v18M7 8h7a3 3 0 0 1 0 6H7" stroke-linecap="round"/></svg>
+        <p class="mt-5 text-[11px] font-semibold uppercase tracking-[.12em] text-ink-400">Delegate fee</p>
+        <p class="mt-1.5 font-display text-lg font-semibold leading-snug text-accent-12">{{ COHIC.fee_display }}</p>
+        <p class="mt-1 text-[13px] text-ink-500">Paid by transfer, receipt uploaded at registration</p>
+      </div>
+
+      <div class="reveal rounded-2xl border border-accent-7 bg-accent-12 p-7">
+        <svg class="h-7 w-7 text-accent-7" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8" stroke-linecap="round"/></svg>
+        <p class="mt-5 text-[11px] font-semibold uppercase tracking-[.12em] text-accent-8">Theme</p>
+        <p class="mt-1.5 font-display text-[22px] font-semibold italic leading-snug text-white">{{ COHIC.theme }}</p>
+      </div>
+    </div>
+
+    <div class="reveal mt-10 flex flex-col items-start justify-between gap-5 rounded-2xl bg-accent-2 p-7 sm:flex-row sm:items-center">
+      <div>
+        <p class="font-display text-xl font-semibold text-accent-12">Places are limited, and payment is verified by hand.</p>
+        <p class="mt-1 text-[14.5px] text-ink-600">
+          Transfer {{ COHIC.fee_display }}, upload your receipt, and receive your ticket
+          straight away. It reads <span class="font-semibold">Pending</span> until the
+          Unit verifies your payment.
+        </p>
+      </div>
+      <a href="{% url 'registration:register' %}" class="shrink-0 rounded-xl bg-black px-6 py-3.5 text-[15px] font-semibold text-white transition hover:bg-accent-12">Register now</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ WHAT HAPPENS AT THE CAMP ═══════════════════════════════════ -->
+<section class="bg-accent-1">
+  <div class="mx-auto max-w-container px-6 py-16 lg:py-24">
+    <div class="reveal mb-12 max-w-2xl">
+      <p class="eyebrow">The convention</p>
+      <h2 class="mt-3 font-display text-4xl font-semibold tracking-tight text-accent-12">
+        Four days, one council
+      </h2>
+      <p class="mt-3 text-[15.5px] leading-relaxed text-ink-600">
+        COHIC brings the higher-institution branches of the {{ COHIC.organiser_unit }}
+        into one place. Delegates arrive on Thursday and leave on Sunday, and
+        everything in between happens together.
+      </p>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="reveal rounded-2xl border border-ink-100 bg-white p-7">
+        <svg class="h-7 w-7 text-accent-9" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 6v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2M9 9h6" stroke-linecap="round"/></svg>
+        <h3 class="mt-5 font-display text-xl font-semibold text-accent-12">Lectures &amp; tarbiyyah</h3>
+        <p class="mt-2.5 text-[14.5px] leading-relaxed text-ink-600">
+          Sessions with scholars and lecturers, each speaking to a topic assigned
+          ahead of the camp, built around this year's theme.
+        </p>
+      </div>
+
+      <div class="reveal rounded-2xl border border-ink-100 bg-white p-7">
+        <svg class="h-7 w-7 text-accent-9" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm11 10v-2a4 4 0 0 0-3-3.87M16 4.13A4 4 0 0 1 16 11.9" stroke-linecap="round"/></svg>
+        <h3 class="mt-5 font-display text-xl font-semibold text-accent-12">Institutions meeting institutions</h3>
+        <p class="mt-2.5 text-[14.5px] leading-relaxed text-ink-600">
+          Delegates from more than forty campuses under one roof for four days.
+          Fostering those relationships is a purpose of the camp, not a side effect.
+        </p>
+      </div>
+
+      <div class="reveal rounded-2xl border border-ink-100 bg-white p-7">
+        <svg class="h-7 w-7 text-accent-9" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="m8 9-3 3 3 3m8-6 3 3-3 3m-2-9-4 12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3 class="mt-5 font-display text-xl font-semibold text-accent-12">Technology track</h3>
+        <p class="mt-2.5 text-[14.5px] leading-relaxed text-ink-600">
+          Hands-on tech sessions for students who want to build: skills that
+          travel back to campus and stay useful long after the camp.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SPEAKERS ═══════════════════════════════════════════════════ -->
+{% if speakers %}
+<section class="border-t border-ink-100 bg-white">
+  <div class="mx-auto max-w-container px-6 py-16 lg:py-20">
+    <div class="reveal mb-12 flex flex-wrap items-end justify-between gap-6">
+      <div class="max-w-2xl">
+        <p class="eyebrow">The faculty</p>
+        <h2 class="mt-3 font-display text-4xl font-semibold tracking-tight text-accent-12">Speakers &amp; their topics</h2>
+      </div>
+      <a href="{% url 'core:events' %}" class="shrink-0 rounded-xl border border-ink-200 px-5 py-3 text-[14.5px] font-semibold text-ink-800 transition hover:border-accent-9 hover:text-accent-11">Full schedule</a>
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {% for speaker in speakers %}
+      <div class="reveal flex flex-col rounded-2xl border border-ink-100 bg-accent-1 p-6 text-center">
+        <div class="mx-auto flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-accent-3">
+          {% if speaker.image %}<img src="{{ speaker.image.url }}" alt="{{ speaker.name }}" class="h-full w-full object-cover">
+          {% else %}<span class="font-display text-xl font-semibold text-accent-11">{{ speaker.name|slice:":1" }}</span>{% endif %}
+        </div>
+        <p class="mt-4 text-[11px] font-semibold uppercase tracking-[.12em] text-accent-10">{{ speaker.get_role_display }}</p>
+        <h3 class="mt-1.5 font-display text-[17px] font-semibold leading-snug text-accent-12">{{ speaker.name }}</h3>
+        {% if speaker.title %}<p class="mt-1 text-[13px] leading-snug text-ink-500">{{ speaker.title }}</p>{% endif %}
+        {% if speaker.topic %}
+        <p class="mt-4 border-t border-accent-5 pt-4 text-[13.5px] font-medium italic leading-snug text-accent-11">&ldquo;{{ speaker.topic }}&rdquo;</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ══ BEYOND COHIC ═══════════════════════════════════════════════ -->
+<section class="border-t border-ink-100 bg-accent-1">
+  <div class="mx-auto max-w-container px-6 py-16 lg:py-20">
+    <div class="reveal mb-12 flex flex-wrap items-end justify-between gap-6">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Our activities</p>
+        <h2 class="mt-3 font-display text-4xl font-semibold tracking-tight text-accent-12">
+          Beyond COHIC
+        </h2>
+        <p class="mt-3 text-[15.5px] leading-relaxed text-ink-600">
+          The programmes the {{ COHIC.organiser_unit }} runs through the year.
+        </p>
+      </div>
+      <a href="{% url 'core:programmes' %}" class="shrink-0 rounded-xl border border-ink-200 bg-white px-5 py-3 text-[14.5px] font-semibold text-ink-800 transition hover:border-accent-9 hover:text-accent-11">View all programmes</a>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {% for programme in programmes %}
+      <a href="{% url 'core:programme_detail' programme.slug %}" class="reveal group flex flex-col rounded-2xl border border-ink-100 bg-white p-7 transition hover:border-accent-8 hover:shadow-sm">
+        <span class="w-fit rounded-full bg-accent-3 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-accent-11">{{ programme.get_category_display }}</span>
+        <h3 class="mt-5 font-display text-xl font-semibold leading-snug text-accent-12 transition group-hover:text-accent-10">{{ programme.title }}</h3>
+        <p class="mt-2.5 line-clamp-3 text-[14.5px] leading-relaxed text-ink-600">{{ programme.tagline|default:programme.description }}</p>
+        {% if programme.impact %}
+        <p class="mt-5 border-t border-ink-100 pt-4 text-[13px] font-semibold text-accent-11">{{ programme.impact }}</p>
+        {% endif %}
+      </a>
+      {% empty %}
+      <p class="text-ink-500">Programmes will be published shortly.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ══ EDITOR'S PICK ══════════════════════════════════════════════ -->
+{% if posts %}
+<section class="border-t border-ink-100 bg-white">
+  <div class="mx-auto max-w-container px-6 py-16 lg:py-20">
+    <div class="reveal mb-12 flex flex-wrap items-end justify-between gap-6">
+      <div>
+        <p class="eyebrow">Editor's Pick</p>
+        <h2 class="mt-3 font-display text-4xl font-semibold tracking-tight text-accent-12">Press &amp; news</h2>
+      </div>
+      <a href="{% url 'core:blog' %}" class="shrink-0 rounded-xl border border-ink-200 px-5 py-3 text-[14.5px] font-semibold text-ink-800 transition hover:border-accent-9 hover:text-accent-11">View All Posts</a>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-3">
+      {% for post in posts %}
+      <article class="reveal group flex flex-col">
+        <a href="{% url 'core:post_detail' post.slug %}" class="block overflow-hidden rounded-2xl bg-accent-3">
+          {% if post.image %}
+            <img src="{{ post.image.url }}" alt="{{ post.title }}" class="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105">
+          {% else %}
+            <div class="flex aspect-[16/10] items-center justify-center bg-gradient-to-br from-accent-3 to-accent-5">
+              <img src="{% static 'img/Logo.png' %}" alt="" class="h-20 w-20 opacity-90">
+            </div>
+          {% endif %}
+        </a>
+        <div class="mt-5 flex flex-1 flex-col">
+          <div class="flex items-center gap-2 text-[12px] text-ink-400">
+            <span class="font-semibold uppercase tracking-wider text-accent-11">{{ post.category }}</span>
+            <span>&middot;</span>
+            <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"F d, Y" }}</time>
+          </div>
+          <h3 class="mt-2.5 font-display text-xl font-semibold leading-snug text-accent-12">
+            <a href="{% url 'core:post_detail' post.slug %}" class="transition hover:text-accent-10">{{ post.title }}</a>
+          </h3>
+          <p class="mt-2.5 line-clamp-3 flex-1 text-[14.5px] leading-relaxed text-ink-600">{{ post.excerpt }}</p>
+          <a href="{% url 'core:post_detail' post.slug %}" class="mt-4 w-fit text-[14px] font-semibold text-accent-11 underline underline-offset-4 hover:text-accent-9">Read more</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ══ WHAT PEOPLE SAY ════════════════════════════════════════════ -->
+{% if testimonials %}
+<section class="overflow-hidden border-t border-ink-100 bg-accent-1">
+  <div class="mx-auto max-w-container px-6 py-16 lg:py-20">
+    <div class="reveal mb-12 max-w-2xl">
+      <p class="eyebrow">Voices from previous editions</p>
+      <h2 class="mt-3 font-display text-4xl font-semibold tracking-tight text-accent-12">
+        What people say about COHIC
+      </h2>
+      <p class="mt-3 text-[15.5px] leading-relaxed text-ink-600">
+        Reflections from delegates who camped at earlier editions of the convention.
+      </p>
+    </div>
+
+    <div class="hide-scrollbar -mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-2">
+      {% for testimonial in testimonials %}
+      <figure class="flex w-[85vw] shrink-0 snap-start flex-col rounded-2xl border border-ink-100 bg-white p-8 sm:w-[26rem]">
+        <svg class="h-7 w-7 text-accent-7" fill="currentColor" viewBox="0 0 24 24"><path d="M9.5 6C6.5 7.5 5 10 5 13v5h6v-6H8.2c.2-1.9 1.1-3.2 2.8-4L9.5 6Zm9 0C15.5 7.5 14 10 14 13v5h6v-6h-2.8c.2-1.9 1.1-3.2 2.8-4L18.5 6Z"/></svg>
+        <blockquote class="mt-5 flex-1 text-[15.5px] leading-relaxed text-ink-700">{{ testimonial.quote }}</blockquote>
+        <figcaption class="mt-6 flex items-center gap-3 border-t border-ink-100 pt-5">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-3">
+            {% if testimonial.image %}<img src="{{ testimonial.image.url }}" alt="{{ testimonial.name }}" class="h-full w-full object-cover">
+            {% else %}<span class="font-display font-semibold text-accent-11">{{ testimonial.name|slice:":1" }}</span>{% endif %}
+          </div>
+          <div>
+            <p class="text-[14.5px] font-semibold text-accent-12">{{ testimonial.name }}</p>
+            {% if testimonial.role %}<p class="text-[13px] text-ink-500">{{ testimonial.role }}</p>{% endif %}
+          </div>
+        </figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+
+    <p class="mt-6 text-[13.5px] text-ink-400">Scroll for more &rarr;</p>
+  </div>
+</section>
+{% endif %}
+
+<!-- ══ DONATE ═════════════════════════════════════════════════════ -->
+<section class="bg-accent-12">
+  <div class="mx-auto max-w-container px-6 py-16 lg:py-24">
+    <div class="grid gap-12 lg:grid-cols-2 lg:gap-20">
+      <div class="reveal">
+        <p class="text-[11px] font-semibold uppercase tracking-[.14em] text-accent-8">Support the work</p>
+        <h2 class="mt-3 font-display text-4xl font-semibold leading-tight tracking-tight text-white lg:text-[2.75rem]">
+          Give, and send a student to camp.
+        </h2>
+        <p class="mt-5 text-[15.5px] leading-relaxed text-accent-5">
+          Not every delegate can raise the fee. Donations subsidise places, feed the
+          camp, and fund the Unit's work on campuses across Oyo State through the
+          year. There is no gift too small.
+        </p>
+        <a href="{% url 'core:donate' %}" class="mt-8 inline-block rounded-xl bg-white px-7 py-3.5 text-[15px] font-semibold text-accent-12 transition hover:bg-accent-3">
+          Donate now
+        </a>
+      </div>
+
+      <div class="reveal rounded-3xl bg-white p-8 lg:p-9">
+        <p class="eyebrow">Account Details</p>
+        <dl class="mt-6 space-y-5">
+          <div>
+            <dt class="text-[12.5px] font-medium text-ink-400">Account Name</dt>
+            <dd class="mt-1 font-display text-lg font-semibold text-accent-12">{{ DONATION.account_name }}</dd>
+          </div>
+          <div>
+            <dt class="text-[12.5px] font-medium text-ink-400">Account Number</dt>
+            <dd class="mt-1 flex items-center gap-3">
+              <span class="font-display text-2xl font-semibold tabular-nums tracking-wide text-accent-12">{{ DONATION.account_number }}</span>
+              <button type="button" data-copy="{{ DONATION.account_number }}"
+                      class="rounded-lg border border-ink-200 px-3 py-1.5 text-[12.5px] font-semibold text-ink-600 transition hover:border-accent-9 hover:text-accent-11">
+                Copy
+              </button>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-[12.5px] font-medium text-ink-400">Bank</dt>
+            <dd class="mt-1 font-display text-lg font-semibold text-accent-12">{{ DONATION.bank }}</dd>
+          </div>
+        </dl>
+        <p class="mt-7 border-t border-ink-100 pt-5 text-[13px] leading-relaxed text-ink-500">
+          For pledges, sponsorship or partnership, email
+          <a href="mailto:{{ COHIC.email }}" class="font-medium text-accent-11 underline underline-offset-4">{{ COHIC.email }}</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FAQ ════════════════════════════════════════════════════════ -->
+{% if faqs %}
+<section class="border-t border-ink-100 bg-white">
+  <div class="mx-auto max-w-container px-6 py-16 lg:py-20">
+    <div class="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <div class="reveal">
+        <p class="eyebrow">Frequently Asked Questions</p>
+        <h2 class="mt-3 font-display text-4xl font-semibold tracking-tight text-accent-12">Questions?</h2>
+        <p class="mt-4 text-[15.5px] leading-relaxed text-ink-600">
+          Find answers to commonly asked questions about the convention.
+        </p>
+        <a href="{% url 'core:contact' %}" class="mt-6 inline-block text-[14.5px] font-semibold text-accent-11 underline underline-offset-4 hover:text-accent-9">Still stuck? Contact us &rarr;</a>
+      </div>
+
+      <div class="reveal divide-y divide-ink-100 border-y border-ink-100">
+        {% for faq in faqs %}
+        <details class="group py-5" {% if forloop.first %}open{% endif %}>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-semibold text-accent-12 marker:hidden">
+            {{ faq.question }}
+            <svg class="h-5 w-5 shrink-0 text-accent-9 transition duration-300 group-open:rotate-45" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+          </summary>
+          <p class="mt-3 pr-10 text-[15px] leading-relaxed text-ink-600">{{ faq.answer }}</p>
+        </details>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ══ NEWSLETTER ═════════════════════════════════════════════════ -->
+<section class="border-t border-ink-100 bg-accent-2">
+  <div class="mx-auto max-w-container px-6 py-16">
+    <div class="reveal mx-auto max-w-2xl text-center">
+      <p class="eyebrow">Newsletter</p>
+      <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-accent-12 sm:text-4xl">
+        Stay close to the convention
+      </h2>
+      <p class="mt-3 text-[15.5px] leading-relaxed text-ink-600">
+        Speaker announcements, schedule updates and news from the Area Unit,
+        sent only when there is something worth reading.
+      </p>
+
+      <form method="post" action="{% url 'core:subscribe' %}" class="mx-auto mt-8 flex max-w-lg flex-col gap-3 sm:flex-row">
+        {% csrf_token %}
+        <input type="text" name="full_name" placeholder="Enter your full name" autocomplete="name"
+               class="w-full rounded-xl border border-ink-200 bg-white px-4 py-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 focus:border-accent-9 focus:outline-none focus:ring-2 focus:ring-accent-9/20">
+        <input type="email" name="email" required placeholder="Email Address" autocomplete="email"
+               class="w-full rounded-xl border border-ink-200 bg-white px-4 py-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 focus:border-accent-9 focus:outline-none focus:ring-2 focus:ring-accent-9/20">
+        <button type="submit" class="shrink-0 rounded-xl bg-black px-7 py-3.5 text-[15px] font-semibold text-white transition hover:bg-accent-12">Subscribe</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Countdown to the convention
+  (function () {
+    var root = document.getElementById('countdown');
+    if (!root) return;
+    var target = new Date(root.dataset.target).getTime();
+    var fields = {
+      days: root.querySelector('[data-cd="days"]'),
+      hours: root.querySelector('[data-cd="hours"]'),
+      minutes: root.querySelector('[data-cd="minutes"]'),
+      seconds: root.querySelector('[data-cd="seconds"]'),
+    };
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+
+    function tick() {
+      var diff = target - Date.now();
+      if (diff <= 0) {
+        Object.values(fields).forEach(function (el) { el.textContent = '00'; });
+        clearInterval(timer);
+        return;
+      }
+      var s = Math.floor(diff / 1000);
+      fields.days.textContent = Math.floor(s / 86400);
+      fields.hours.textContent = pad(Math.floor(s % 86400 / 3600));
+      fields.minutes.textContent = pad(Math.floor(s % 3600 / 60));
+      fields.seconds.textContent = pad(s % 60);
+    }
+    tick();
+    var timer = setInterval(tick, 1000);
+  })();
+
+  // Copy-to-clipboard for the account number
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      navigator.clipboard.writeText(btn.dataset.copy).then(function () {
+        var original = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.classList.add('border-accent-9', 'text-accent-11');
+        setTimeout(function () {
+          btn.textContent = original;
+          btn.classList.remove('border-accent-9', 'text-accent-11');
+        }, 1800);
+      });
+    });
+  });
+</script>
+{% endblock %}

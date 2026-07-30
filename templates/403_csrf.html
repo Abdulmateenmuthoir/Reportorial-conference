@@ -1,0 +1,25 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your session expired | COHIC 2026</title>
+{% include "partials/error_style.html" %}
+</head>
+<body>
+  <main class="wrap">
+    <img class="crest" src="{% static 'img/Logo.png' %}" alt="" width="88" height="88">
+    <p class="code">Session expired</p>
+    <h1>Please submit that form again</h1>
+    <p class="lead">
+      The page sat open long enough for its security token to expire, so the form
+      was not accepted. Nothing was saved. Open the form again and resubmit;
+      it will go through.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="/register/">Back to registration</a>
+      <a class="btn ghost" href="/">Home page</a>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Delete {{ cfg.singular }}{% endblock %}
+{% block heading %}Delete {{ cfg.singular }}{% endblock %}
+
+{% block content %}
+<div class="card max-w-xl p-6">
+  <p class="text-[15px] text-ink-700">
+    Delete <strong class="text-accent-12">{{ object }}</strong>?
+  </p>
+  <p class="mt-2 text-[14px] text-ink-500">
+    This removes it from the live site immediately and cannot be undone.
+    {% if cfg.published_field %}
+    To take it off the site without losing it, edit it and untick <em>published</em> instead.
+    {% endif %}
+  </p>
+
+  <div class="mt-6 flex flex-wrap gap-3">
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger px-6">Yes, delete</button>
+    </form>
+    <a href="{% url 'dashboard:content_edit' slug=slug pk=object.pk %}" class="btn btn-ghost">Keep it</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Donate | {{ COHIC.organiser_unit }}{% endblock %}
+{% block splash %}{% endblock %}
+
+{% block content %}
+<section class="bg-accent-12">
+  <div class="mx-auto max-w-container px-6 py-16 lg:py-24">
+    <div class="grid gap-12 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-[.14em] text-accent-8">Donate</p>
+        <h1 class="mt-3 font-display text-4xl font-semibold leading-tight tracking-tight text-white lg:text-5xl">
+          Give, and send a student to camp.
+        </h1>
+        <p class="mt-6 text-lg leading-relaxed text-accent-5">
+          The {{ COHIC.organiser_unit }} runs the convention, and its work on campuses
+          across Oyo State, on what members and well-wishers give. Donations subsidise
+          delegate places for students who cannot raise the fee, feed the camp, and
+          fund the Unit's programmes through the year.
+        </p>
+
+        <div class="mt-8 rounded-2xl border border-accent-11 bg-accent-12 p-6">
+          <p class="text-[13.5px] leading-relaxed text-accent-5">
+            <span class="font-semibold text-white">A donation is not a delegate fee.</span>
+            If you are registering for the convention, use the
+            <a href="{% url 'registration:register' %}" class="underline underline-offset-4 hover:text-white">registration page</a>
+            instead; it collects the {{ COHIC.fee_display }} fee with your receipt
+            so we can verify it against your name.
+          </p>
+        </div>
+
+        <ul class="mt-10 space-y-5">
+          <li class="flex gap-4">
+            <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-11 text-[13px] font-bold text-white">1</span>
+            <div>
+              <p class="font-semibold text-white">Transfer to the account</p>
+              <p class="mt-1 text-[14.5px] leading-relaxed text-accent-6">Use the details on this page from any Nigerian bank app or USSD.</p>
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-11 text-[13px] font-bold text-white">2</span>
+            <div>
+              <p class="font-semibold text-white">Write &ldquo;Donation&rdquo; and your name as the narration</p>
+              <p class="mt-1 text-[14.5px] leading-relaxed text-accent-6">
+                So the Unit can tell a gift from a delegate fee, and acknowledge yours properly.
+              </p>
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-11 text-[13px] font-bold text-white">3</span>
+            <div>
+              <p class="font-semibold text-white">Send us the receipt</p>
+              <p class="mt-1 text-[14.5px] leading-relaxed text-accent-6">
+                Email <a href="mailto:{{ COHIC.email }}" class="underline underline-offset-4 hover:text-white">{{ COHIC.email }}</a>
+                and we will send a confirmation.
+              </p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="lg:sticky lg:top-28 lg:self-start">
+        <div class="rounded-3xl bg-white p-8 lg:p-10">
+          <p class="eyebrow">Account Details</p>
+          <dl class="mt-6 space-y-6">
+            <div>
+              <dt class="text-[12.5px] font-medium text-ink-400">Account Name</dt>
+              <dd class="mt-1.5 flex items-center gap-3">
+                <span class="font-display text-xl font-semibold text-accent-12">{{ DONATION.account_name }}</span>
+                <button type="button" data-copy="{{ DONATION.account_name }}" class="shrink-0 rounded-lg border border-ink-200 px-3 py-1.5 text-[12.5px] font-semibold text-ink-600 transition hover:border-accent-9 hover:text-accent-11">Copy</button>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-[12.5px] font-medium text-ink-400">Account Number</dt>
+              <dd class="mt-1.5 flex items-center gap-3">
+                <span class="font-display text-3xl font-semibold tabular-nums tracking-wide text-accent-12">{{ DONATION.account_number }}</span>
+                <button type="button" data-copy="{{ DONATION.account_number }}" class="shrink-0 rounded-lg border border-ink-200 px-3 py-1.5 text-[12.5px] font-semibold text-ink-600 transition hover:border-accent-9 hover:text-accent-11">Copy</button>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-[12.5px] font-medium text-ink-400">Bank</dt>
+              <dd class="mt-1.5 font-display text-xl font-semibold text-accent-12">{{ DONATION.bank }}</dd>
+            </div>
+          </dl>
+
+          <div class="mt-8 border-t border-ink-100 pt-6">
+            <p class="text-[13px] leading-relaxed text-ink-500">
+              For corporate sponsorship, partnership or a pledge towards a specific
+              programme, please write to
+              <a href="mailto:{{ COHIC.email }}" class="font-medium text-accent-11 underline underline-offset-4">{{ COHIC.email }}</a>.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-5 rounded-2xl border border-accent-11 p-6">
+          <p class="text-[13.5px] leading-relaxed text-accent-5">
+            <span class="font-semibold text-white">Where your gift goes.</span>
+            Subsidised delegate places, camp feeding and welfare, and the Unit's
+            programmes on campuses through the year.
+          </p>
+          <a href="{% url 'core:programmes' %}" class="mt-3 inline-block text-[13.5px] font-semibold text-white underline underline-offset-4">See the programmes &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      navigator.clipboard.writeText(btn.dataset.copy).then(function () {
+        var original = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.classList.add('border-accent-9', 'text-accent-11');
+        setTimeout(function () {
+          btn.textContent = original;
+          btn.classList.remove('border-accent-9', 'text-accent-11');
+        }, 1800);
+      });
+    });
+  });
+</script>
+{% endblock %}

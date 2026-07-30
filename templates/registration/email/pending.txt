@@ -1,0 +1,38 @@
+{{ COHIC.name|upper }} ({{ COHIC.acronym }}) {{ COHIC.year }}
+"{{ COHIC.theme }}"
+{{ COHIC.organiser_full }}
+
+Dear {{ registration.full_name }},
+
+YOUR REGISTRATION IS PENDING VERIFICATION.
+
+We have your details and your receipt. Your place is held while we confirm
+the payment, and we will email your confirmed ticket as soon as that is done.
+
+YOUR TICKET
+  Reference    : {{ registration.reference }}
+  Institution  : {{ registration.institution_name }}
+  Area Council : {{ registration.area_council_name }}
+  Delegate     : {{ registration.get_gender_display }}
+  Fee          : {{ PAYMENT.amount_display }} (awaiting verification)
+
+CONVENTION DETAILS
+  Dates   : {{ COHIC.date_display_long }}
+  Arrival : {{ COHIC.arrival_time }}
+  Venue   : {{ COHIC.venue }}, {{ COHIC.venue_city }}
+  Lodging : On site. This is a {{ COHIC.duration_days }}-day residential camp
+
+Your provisional ticket is attached. It carries a PENDING stamp and a meal
+card for the four days, and becomes valid for entry once we verify your
+payment.
+
+View your ticket online:
+{{ ticket_url }}
+
+WHAT TO BRING
+  Bedding, toiletries and a modest change of clothes for the four days.
+
+For any enquiries, reply to this email or write to {{ COHIC.email }}.
+
+{{ COHIC.organiser_full }}
+{{ COHIC.committee }}

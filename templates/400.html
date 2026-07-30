@@ -1,0 +1,23 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bad request | COHIC 2026</title>
+{% include "partials/error_style.html" %}
+</head>
+<body>
+  <main class="wrap">
+    <img class="crest" src="{% static 'img/Logo.png' %}" alt="" width="88" height="88">
+    <p class="code">400</p>
+    <h1>That request could not be understood</h1>
+    <p class="lead">
+      Something in the address or the submitted form was malformed. Please go back
+      and try again.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="/">Go to the home page</a>
+    </div>
+  </main>
+</body>
+</html>

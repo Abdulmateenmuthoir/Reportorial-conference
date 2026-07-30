@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% block title %}Register | {{ COHIC.short_name }}{% endblock %}
+{% block splash %}{% endblock %}
+
+{% block content %}
+<section class="border-b border-ink-100 bg-accent-1">
+  <div class="mx-auto max-w-container px-6 py-16">
+    <div class="max-w-3xl">
+      <p class="eyebrow">Registration</p>
+      <h1 class="mt-3 font-display text-4xl font-semibold leading-tight tracking-tight text-accent-12 lg:text-5xl">
+        Register as a delegate
+      </h1>
+      <p class="mt-5 text-lg leading-relaxed text-ink-600">
+        The delegate fee is <span class="font-semibold text-accent-11">{{ COHIC.fee_display }}</span>.
+        Transfer it to the account on this page, then complete the form below and
+        upload your receipt. Your ticket is issued immediately and marked
+        <span class="font-semibold">Pending</span> until the Unit verifies your payment.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="bg-white">
+  <div class="mx-auto max-w-container px-6 py-16">
+    <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
+
+      <!-- Form -->
+      <div class="rounded-3xl border border-ink-100 p-8 lg:p-10">
+        {% if form.non_field_errors %}
+        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 text-[14.5px] text-red-800">
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          <!-- ── Step 1: the delegate ───────────────────────────── -->
+          <p class="eyebrow">1 &middot; Your details</p>
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label for="{{ form.full_name.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.full_name.label }}<span class="text-accent-9"> *</span></label>
+              {{ form.full_name }}
+              {% for e in form.full_name.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+            </div>
+            <div>
+              <label for="{{ form.email.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.email.label }}<span class="text-accent-9"> *</span></label>
+              {{ form.email }}
+              {% for e in form.email.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+            </div>
+            <div>
+              <label for="{{ form.phone.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.phone.label }}<span class="text-accent-9"> *</span></label>
+              {{ form.phone }}
+              {% for e in form.phone.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+            </div>
+            <div class="sm:col-span-2">
+              <label for="{{ form.gender.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.gender.label }}<span class="text-accent-9"> *</span></label>
+              {{ form.gender }}
+              <p class="mt-1.5 text-[12.5px] text-ink-500">{{ form.gender.help_text }}</p>
+              {% for e in form.gender.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+            </div>
+          </div>
+
+          <!-- ── Step 2: where they come from ───────────────────── -->
+          <p class="eyebrow mt-10">2 &middot; Your institution &amp; council</p>
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label for="{{ form.institution.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.institution.label }}<span class="text-accent-9"> *</span></label>
+              {{ form.institution }}
+              {% for e in form.institution.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+            </div>
+            {# Revealed by JS when "Other" is chosen; shown on load if it errored. #}
+            <div id="wrap-institution-other" class="sm:col-span-2 {% if not form.institution_other.errors and not form.institution_other.value %}hidden{% endif %}">
+              <label for="{{ form.institution_other.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.institution_other.label }}</label>
+              {{ form.institution_other }}
+              {% for e in form.institution_other.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="{{ form.area_council.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.area_council.label }}<span class="text-accent-9"> *</span></label>
+              {{ form.area_council }}
+              {% for e in form.area_council.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+            </div>
+            <div id="wrap-council-other" class="sm:col-span-2 {% if not form.area_council_other.errors and not form.area_council_other.value %}hidden{% endif %}">
+              <label for="{{ form.area_council_other.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.area_council_other.label }}</label>
+              {{ form.area_council_other }}
+              {% for e in form.area_council_other.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+            </div>
+
+            <div>
+              <label for="{{ form.department.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.department.label }}</label>
+              {{ form.department }}
+            </div>
+            <div>
+              <label for="{{ form.level.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.level.label }}</label>
+              {{ form.level }}
+            </div>
+
+            {% if not form.only_session %}
+            <div class="sm:col-span-2">
+              <label for="{{ form.session.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.session.label }}<span class="text-accent-9"> *</span></label>
+              {{ form.session }}
+              {% for e in form.session.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="sm:col-span-2">
+              <label for="{{ form.medical_notes.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.medical_notes.label }}</label>
+              {{ form.medical_notes }}
+              <p class="mt-1.5 text-[12.5px] text-ink-500">It is a residential camp, so tell us anything the welfare team should know.</p>
+            </div>
+          </div>
+
+          <!-- ── Step 3: proof of payment ───────────────────────── -->
+          <p class="eyebrow mt-10">3 &middot; Proof of payment</p>
+          <div class="mt-5 rounded-2xl border border-accent-6 bg-accent-2 p-5">
+            <p class="text-[13.5px] leading-relaxed text-ink-700">
+              Transfer <span class="font-semibold text-accent-11">{{ PAYMENT.amount_display }}</span>
+              to <span class="font-semibold">{{ PAYMENT.account_number }}</span>
+              ({{ PAYMENT.account_name }}, {{ PAYMENT.bank }}), then upload the receipt below.
+              {{ PAYMENT.narration_hint }}
+            </p>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label for="{{ form.receipt.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.receipt.label }}<span class="text-accent-9"> *</span></label>
+              {{ form.receipt }}
+              <p class="mt-1.5 text-[12.5px] text-ink-500">{{ form.receipt.help_text }}</p>
+              {% for e in form.receipt.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+              <img id="receipt-preview" alt="" class="mt-4 hidden max-h-64 rounded-xl border border-ink-200">
+            </div>
+            <div class="sm:col-span-2">
+              <label for="{{ form.payment_reference.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.payment_reference.label }}</label>
+              {{ form.payment_reference }}
+              <p class="mt-1.5 text-[12.5px] text-ink-500">Optional, but it makes verification much faster.</p>
+            </div>
+          </div>
+
+          <button type="submit" class="mt-8 w-full rounded-xl bg-black px-6 py-4 text-[15px] font-semibold text-white transition hover:bg-accent-12">
+            Complete registration
+          </button>
+          <p class="mt-4 text-center text-[13px] leading-relaxed text-ink-500">
+            You will receive your ticket by email immediately. It shows
+            <span class="font-semibold">Pending</span> until we verify your payment,
+            then a confirmed ticket is emailed to you.
+          </p>
+        </form>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="space-y-5 lg:sticky lg:top-28 lg:self-start">
+        <div class="rounded-2xl border border-accent-7 bg-accent-12 p-7">
+          <p class="text-[11px] font-semibold uppercase tracking-[.12em] text-accent-8">{{ COHIC.edition }}</p>
+          <h2 class="mt-2 font-display text-2xl font-semibold italic leading-snug text-white">{{ COHIC.theme }}</h2>
+          <dl class="mt-6 space-y-4 border-t border-accent-11 pt-5 text-[14px]">
+            <div><dt class="text-accent-8">Dates</dt><dd class="mt-0.5 font-medium text-white">{{ COHIC.date_display_long }}</dd></div>
+            <div><dt class="text-accent-8">Arrival</dt><dd class="mt-0.5 font-medium text-white">{{ COHIC.arrival_time }}</dd></div>
+            <div><dt class="text-accent-8">Venue</dt><dd class="mt-0.5 font-medium leading-snug text-white">{{ COHIC.venue }}, {{ COHIC.venue_city }}</dd></div>
+            <div><dt class="text-accent-8">Lodging</dt><dd class="mt-0.5 font-medium text-white">On site for all {{ COHIC.duration_days }} days</dd></div>
+          </dl>
+        </div>
+
+        <!-- Payment details -->
+        <div class="rounded-2xl border border-ink-100 bg-white p-7">
+          <p class="eyebrow">Pay the delegate fee</p>
+          <p class="mt-3 font-display text-3xl font-semibold text-accent-12">{{ PAYMENT.amount_display }}</p>
+          <p class="mt-1 text-[13px] text-ink-500">per delegate, for the four days</p>
+
+          <dl class="mt-6 space-y-5 border-t border-ink-100 pt-5">
+            <div>
+              <dt class="text-[12.5px] font-medium text-ink-400">Account Number</dt>
+              <dd class="mt-1 flex items-center gap-3">
+                <span class="font-display text-2xl font-semibold tabular-nums tracking-wide text-accent-12">{{ PAYMENT.account_number }}</span>
+                <button type="button" data-copy="{{ PAYMENT.account_number }}"
+                        class="shrink-0 rounded-lg border border-ink-200 px-3 py-1.5 text-[12.5px] font-semibold text-ink-600 transition hover:border-accent-9 hover:text-accent-11">Copy</button>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-[12.5px] font-medium text-ink-400">Account Name</dt>
+              <dd class="mt-1 font-display text-[17px] font-semibold text-accent-12">{{ PAYMENT.account_name }}</dd>
+            </div>
+            <div>
+              <dt class="text-[12.5px] font-medium text-ink-400">Bank</dt>
+              <dd class="mt-1 font-display text-[17px] font-semibold text-accent-12">{{ PAYMENT.bank }}</dd>
+            </div>
+          </dl>
+
+          <p class="mt-6 rounded-xl bg-accent-2 p-4 text-[13px] leading-relaxed text-ink-600">
+            <span class="font-semibold text-accent-11">{{ PAYMENT.narration_hint }}</span>
+            Keep the receipt: you upload it on this page and it is what we verify
+            your registration against.
+          </p>
+        </div>
+
+        <!-- How verification works -->
+        <div class="rounded-2xl border border-ink-100 p-7">
+          <p class="eyebrow">How it works</p>
+          <ol class="mt-4 space-y-4">
+            <li class="flex gap-3">
+              <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-3 text-[12px] font-bold text-accent-11">1</span>
+              <p class="text-[13.5px] leading-relaxed text-ink-600">Transfer {{ COHIC.fee_display }} to the account above.</p>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-3 text-[12px] font-bold text-accent-11">2</span>
+              <p class="text-[13.5px] leading-relaxed text-ink-600">Fill this form and upload the receipt.</p>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-3 text-[12px] font-bold text-accent-11">3</span>
+              <p class="text-[13.5px] leading-relaxed text-ink-600">You get a <span class="font-semibold">Pending</span> ticket by email at once.</p>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-9 text-[12px] font-bold text-white">4</span>
+              <p class="text-[13.5px] leading-relaxed text-ink-600">We verify the payment and email your confirmed ticket. Bring it to camp.</p>
+            </li>
+          </ol>
+        </div>
+
+        {% for session in sessions %}
+        <div class="rounded-2xl border border-ink-100 p-6">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="font-display text-[17px] font-semibold leading-snug text-accent-12">{{ session.name }}</h3>
+            {% if session.is_full %}
+            <span class="shrink-0 rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-semibold uppercase text-red-700">Full</span>
+            {% endif %}
+          </div>
+          <div class="mt-4 flex items-center justify-between text-[12.5px]">
+            <span class="text-ink-500">{{ session.confirmed_count }} registered</span>
+            <span class="font-semibold text-accent-11">{{ session.seats_left }} left</span>
+          </div>
+          <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-ink-100">
+            <div class="h-full rounded-full bg-accent-9" style="width: {{ session.percent_filled }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+
+        <div class="rounded-2xl bg-accent-2 p-6">
+          <p class="text-[13.5px] leading-relaxed text-ink-600">
+            Trouble registering? Email
+            <a href="mailto:{{ COHIC.email }}" class="font-semibold text-accent-11 underline underline-offset-4">{{ COHIC.email }}</a>
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // "Other" in either dropdown reveals its own text box. The option's label is
+  // the only marker available client-side, so match on it.
+  (function () {
+    function link(selectId, wrapId) {
+      var select = document.getElementById(selectId);
+      var wrap = document.getElementById(wrapId);
+      if (!select || !wrap) return;
+
+      function sync() {
+        var label = select.options[select.selectedIndex]
+          ? select.options[select.selectedIndex].text : '';
+        var isOther = /other/i.test(label);
+        wrap.classList.toggle('hidden', !isOther);
+        var input = wrap.querySelector('input');
+        if (input) {
+          input.required = isOther;
+          if (isOther) input.focus();
+        }
+      }
+      select.addEventListener('change', sync);
+      sync();
+    }
+    link('id_institution', 'wrap-institution-other');
+    link('id_area_council', 'wrap-council-other');
+  })();
+
+  // Show the receipt back to the delegate, so a blurry photo is caught here
+  // rather than at verification.
+  (function () {
+    var input = document.getElementById('id_receipt');
+    var preview = document.getElementById('receipt-preview');
+    if (!input || !preview) return;
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) { preview.classList.add('hidden'); return; }
+      preview.src = URL.createObjectURL(file);
+      preview.classList.remove('hidden');
+    });
+  })();
+
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      navigator.clipboard.writeText(btn.dataset.copy).then(function () {
+        var original = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.classList.add('border-accent-9', 'text-accent-11');
+        setTimeout(function () {
+          btn.textContent = original;
+          btn.classList.remove('border-accent-9', 'text-accent-11');
+        }, 1800);
+      });
+    });
+  });
+</script>
+{% endblock %}

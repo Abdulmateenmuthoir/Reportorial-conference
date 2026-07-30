@@ -1,0 +1,27 @@
+{% comment %} Inline styles on purpose: an error page must not depend on a CDN,
+   a stylesheet build, or anything else that might be the thing that is broken.
+{% endcomment %}
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:2rem 1.5rem;background:#f8fdfa;color:#27272a;
+    font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:34rem;text-align:center}
+  .crest{width:88px;height:88px;margin:0 auto 1.75rem}
+  .code{margin:0 0 .5rem;font-size:12px;font-weight:700;letter-spacing:.18em;
+    text-transform:uppercase;color:#00522c}
+  h1{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:2rem;
+    line-height:1.15;font-weight:600;color:#04281a}
+  .lead{margin:1rem 0 0;font-size:1.0625rem;line-height:1.65;color:#52525b}
+  .actions{margin-top:2rem;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center}
+  .btn{display:inline-block;border-radius:.75rem;padding:.8rem 1.5rem;font-size:.9375rem;
+    font-weight:600;text-decoration:none;transition:.15s}
+  .primary{background:#04281a;color:#fff}
+  .primary:hover{background:#00522c}
+  .ghost{border:1px solid #e4e4e7;color:#3f3f46}
+  .ghost:hover{border-color:#006033;color:#00522c}
+  .foot{margin-top:2.25rem;font-size:.875rem;color:#a1a1aa}
+  .foot a{color:#00522c}
+  @media (max-width:480px){h1{font-size:1.625rem}}
+</style>

@@ -1,0 +1,169 @@
+{% load static %}<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Dashboard{% endblock %} | {{ COHIC.short_name }}</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="any">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          accent: {
+            1:'#f8fdfa', 2:'#eefaf2', 3:'#d9f3e3', 4:'#c0ead2',
+            5:'#a2ddbd', 6:'#7dcca3', 7:'#4eb583', 8:'#16a668',
+            9:'#006e3b', 10:'#006033', 11:'#00522c', 12:'#04281a',  /* 9 = MSSN crest green */
+          },
+          ink: {
+            50:'#fafafa', 100:'#f4f4f5', 200:'#e4e4e7', 300:'#d4d4d8',
+            400:'#a1a1aa', 500:'#71717a', 600:'#52525b', 700:'#3f3f46',
+            800:'#27272a', 900:'#18181b',
+          },
+        },
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          display: ['Fraunces', 'ui-serif', 'Georgia', 'serif'],
+        },
+      },
+    },
+  }
+</script>
+<style>
+  .nav-link{display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+    border-radius:.6rem;padding:.5rem .75rem;font-size:14px;font-weight:500;color:#d4d4d8}
+  .nav-link:hover{background:rgba(255,255,255,.08);color:#fff}
+  .nav-link.is-active{background:#006e3b;color:#fff;font-weight:600}
+  .nav-head{margin:1.25rem 0 .4rem;padding:0 .75rem;font-size:10.5px;font-weight:700;
+    letter-spacing:.14em;text-transform:uppercase;color:#a1a1aa}
+  .card{border:1px solid #e4e4e7;border-radius:1rem;background:#fff}
+  .btn{display:inline-flex;align-items:center;gap:.4rem;border-radius:.6rem;
+    padding:.55rem 1rem;font-size:14px;font-weight:600;transition:.15s}
+  .btn-primary{background:#04281a;color:#fff}
+  .btn-primary:hover{background:#00522c}
+  .btn-go{background:#006e3b;color:#fff}
+  .btn-go:hover{background:#006033}
+  .btn-ghost{border:1px solid #e4e4e7;color:#3f3f46;background:#fff}
+  .btn-ghost:hover{border-color:#006033;color:#00522c}
+  .btn-danger{border:1px solid #fecaca;color:#b91c1c;background:#fff}
+  .btn-danger:hover{background:#fef2f2}
+  th{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#a1a1aa}
+  /* Django renders plain widgets; give them all one look. */
+  form input[type=text],form input[type=email],form input[type=url],form input[type=number],
+  form input[type=date],form input[type=datetime-local],form input[type=search],
+  form select,form textarea{
+    width:100%;border:1px solid #d4d4d8;border-radius:.6rem;padding:.55rem .75rem;
+    font-size:14.5px;color:#27272a}
+  form input:focus,form select:focus,form textarea:focus{
+    outline:none;border-color:#006033;box-shadow:0 0 0 3px rgba(0,110,59,.22)}
+  form textarea{min-height:8rem}
+  /* Status pills, used in every registration table. */
+  .pill{border-radius:9999px;padding:.25rem .625rem;font-size:11.5px;font-weight:600;white-space:nowrap}
+  .pill-pending{background:#fef3c7;color:#92400e}
+  .pill-confirmed{background:#d9f3e3;color:#04281a}
+  .pill-checked{background:#006e3b;color:#fff}
+  .pill-rejected{background:#fee2e2;color:#991b1b}
+  .pill-cancelled{background:#f4f4f5;color:#71717a}
+</style>
+</head>
+
+<body class="bg-ink-50 font-sans text-ink-800 antialiased">
+<div class="flex min-h-screen">
+
+  <!-- ── Sidebar ─────────────────────────────────────────────────── -->
+  <aside id="sidebar"
+         class="fixed inset-y-0 left-0 z-40 hidden w-64 shrink-0 overflow-y-auto bg-accent-12 p-4 lg:block">
+    <a href="{% url 'dashboard:overview' %}" class="mb-6 flex items-center gap-2.5 px-1.5 pt-1.5">
+      <img src="{% static 'img/Logo.png' %}" alt="" width="36" height="36" class="h-9 w-9">
+      <span class="leading-tight">
+        <span class="block font-display text-[15px] font-semibold text-white">{{ COHIC.acronym }} {{ COHIC.year }}</span>
+        <span class="block text-[10px] font-semibold uppercase tracking-[.14em] text-accent-7">Dashboard</span>
+      </span>
+    </a>
+
+    <a href="{% url 'dashboard:overview' %}" class="nav-link {% if active == 'overview' %}is-active{% endif %}">Overview</a>
+
+    <p class="nav-head">Delegates</p>
+    <a href="{% url 'dashboard:verify' %}" class="nav-link {% if active == 'verify' %}is-active{% endif %}">
+      <span>Verify payments</span>
+      {% if nav_pending %}<span class="rounded-full bg-amber-300 px-2 py-0.5 text-[11px] font-bold text-amber-950">{{ nav_pending }}</span>{% endif %}
+    </a>
+    <a href="{% url 'dashboard:registrations' %}" class="nav-link {% if active == 'registrations' %}is-active{% endif %}">Registrations</a>
+    <a href="{% url 'dashboard:check_in_station' %}" class="nav-link {% if active == 'checkin' %}is-active{% endif %}">Check-in station</a>
+
+    <p class="nav-head">Content</p>
+    {% for slug, label in nav_content %}
+    <a href="{% url 'dashboard:content_list' slug=slug %}" class="nav-link {% if active == slug %}is-active{% endif %}">{{ label }}</a>
+    {% endfor %}
+
+    <p class="nav-head">Inbox</p>
+    <a href="{% url 'dashboard:messages' %}" class="nav-link {% if active == 'messages' %}is-active{% endif %}">
+      <span>Messages</span>
+      {% if nav_unhandled %}<span class="rounded-full bg-accent-9 px-2 py-0.5 text-[11px] font-bold text-white">{{ nav_unhandled }}</span>{% endif %}
+    </a>
+    <a href="{% url 'dashboard:subscribers' %}" class="nav-link {% if active == 'subscribers' %}is-active{% endif %}">Subscribers</a>
+
+    <div class="mt-6 space-y-1 border-t border-white/10 pt-4">
+      <a href="{% url 'core:home' %}" class="nav-link">View site &rarr;</a>
+      <a href="/admin/" class="nav-link">Django admin &rarr;</a>
+      {# Django requires POST for logout, so this is a form, styled as a link. #}
+      <form method="post" action="{% url 'dashboard:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="nav-link w-full text-left">Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ── Main ────────────────────────────────────────────────────── -->
+  <div class="flex min-w-0 flex-1 flex-col lg:pl-64">
+
+    <header class="sticky top-0 z-30 border-b border-ink-200 bg-white/90 backdrop-blur">
+      <div class="flex items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+        <div class="flex items-center gap-3">
+          <button id="side-btn" type="button" aria-label="Toggle menu"
+                  class="rounded-lg p-2 text-ink-600 hover:bg-ink-100 lg:hidden">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <h1 class="font-display text-xl font-semibold text-accent-12">{% block heading %}{% endblock %}</h1>
+        </div>
+        <div class="hidden text-right text-[12.5px] leading-tight text-ink-500 sm:block">
+          <span class="block font-semibold text-ink-800">{{ request.user.get_username }}</span>
+          <span>{{ COHIC.date_display }}</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-5 py-6 sm:px-8">
+      {% if messages %}
+        {% for message in messages %}
+        <div class="mb-3 rounded-xl border px-4 py-3 text-[14.5px]
+          {% if message.tags == 'error' %}border-red-200 bg-red-50 text-red-800
+          {% elif message.tags == 'warning' %}border-amber-200 bg-amber-50 text-amber-900
+          {% elif message.tags == 'info' %}border-ink-200 bg-white text-ink-700
+          {% else %}border-accent-6 bg-accent-2 text-accent-11{% endif %}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var btn = document.getElementById('side-btn');
+    var side = document.getElementById('sidebar');
+    if (!btn || !side) return;
+    btn.addEventListener('click', function () { side.classList.toggle('hidden'); });
+  })();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
