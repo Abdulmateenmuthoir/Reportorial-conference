@@ -209,6 +209,28 @@ typo and a delegate who cannot register.
 
 ## Deploying
 
+### PythonAnywhere (testing)
+
+For a throwaway test host, in a Bash console on PythonAnywhere:
+
+```bash
+git clone https://github.com/Abdulmateenmuthoir/Cohic.git ~/Cohic
+bash ~/Cohic/deploy/pythonanywhere-setup.sh
+```
+
+That builds the virtualenv, writes a testing `.env` with a fresh `SECRET_KEY`,
+migrates, collects static and seeds the dropdowns. The Web tab steps it prints
+at the end have to be done by hand; `deploy/pythonanywhere_wsgi.py` is the file
+to paste into the WSGI configuration.
+
+Two things to know about the free tier. Outbound SMTP is blocked, so the setup
+script leaves `EMAIL_HOST` unset and ticket mail goes to the server log rather
+than failing a registration. And Django 6.0 needs Python 3.12 or newer, so the
+web app and the virtualenv must both be on the newest interpreter the account
+offers.
+
+### cPanel / LiteSpeed (production)
+
 The project is set up for cPanel / LiteSpeed via `passenger_wsgi.py`, the same
 way as its sibling site.
 
