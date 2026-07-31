@@ -4,7 +4,15 @@
 
 Reports the active backend and settings first, so a silent console backend is
 obvious rather than looking like a successful send.
+
+On the Brevo route it also checks DEFAULT_FROM_EMAIL against the account's
+verified senders before sending. Brevo accepts a send from an unverified
+address with a normal success response and only then rejects it, out of band,
+where nothing in Django ever sees it. That failure is invisible from this side,
+so it is worth one API call to rule out.
 """
+
+from email.utils import parseaddr
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives, get_connection
@@ -38,6 +46,9 @@ class Command(BaseCommand):
             self.stdout.write(f'  password   {"set (" + str(len(pw)) + " chars)" if pw else "(not set)"}')
         self.stdout.write(f'  from       {settings.DEFAULT_FROM_EMAIL}')
         self.stdout.write('')
+
+        if 'anymail' in backend:
+            self._check_brevo_sender()
 
         if is_console:
             self.stdout.write(self.style.WARNING(
@@ -89,5 +100,52 @@ class Command(BaseCommand):
                 'Check the inbox, then the spam folder. If it landed in spam, add\n'
                 'SPF and DKIM records for the sending domain before the event.'
             ))
+            if 'anymail' in backend:
+                self.stdout.write(
+                    '\nAccepted is not delivered. Confirm it actually left Brevo at\n'
+                    'app.brevo.com > Transactional > Logs, or via the events API.'
+                )
         else:
             raise CommandError('The server accepted the connection but sent nothing.')
+
+    def _check_brevo_sender(self):
+        """Warn when DEFAULT_FROM_EMAIL is not a sender Brevo has verified.
+
+        Brevo returns an ordinary success for a send from an unverified address
+        and rejects it afterwards, so Django records it as sent and the mail
+        never exists. Checking first turns a silent non-delivery into a message
+        naming the address to verify.
+        """
+        key = getattr(settings, 'ANYMAIL', {}).get('BREVO_API_KEY', '')
+        if not key:
+            return
+
+        sender = parseaddr(settings.DEFAULT_FROM_EMAIL)[1].lower()
+        try:
+            import requests
+            response = requests.get(
+                'https://api.brevo.com/v3/senders',
+                headers={'api-key': key, 'accept': 'application/json'},
+                timeout=15,
+            )
+            response.raise_for_status()
+            verified = {s.get('email', '').lower()
+                        for s in response.json().get('senders', [])}
+        except Exception as exc:
+            # Never block the send on this; it is a diagnostic, not a gate.
+            self.stdout.write(self.style.WARNING(
+                f'  (could not read Brevo senders: {type(exc).__name__}: {exc})'
+            ))
+            return
+
+        if sender in verified:
+            self.stdout.write(f'  sender     {sender} is verified with Brevo')
+        else:
+            self.stdout.write(self.style.ERROR(
+                f'  sender     {sender} is NOT a verified Brevo sender.\n'
+                f'             Brevo will accept this send and then drop it.\n'
+                f'             Verified: {", ".join(sorted(verified)) or "(none)"}\n'
+                f'             Add it under Senders, Domains & Dedicated IPs, or\n'
+                f'             set DEFAULT_FROM_EMAIL to one of the above.'
+            ))
+        self.stdout.write('')
