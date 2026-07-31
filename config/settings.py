@@ -197,8 +197,24 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 # Email: QR ticket delivery.
-# Console backend in dev; set the SMTP vars in .env to send for real.
-if os.getenv('EMAIL_HOST'):
+#
+# Three routes, in order of precedence:
+#
+#   BREVO_API_KEY   Brevo's HTTPS API, via Anymail. The only route that works
+#                   on a free PythonAnywhere account, which blocks outbound
+#                   SMTP but allows HTTPS to whitelisted hosts.
+#   EMAIL_HOST      ordinary SMTP. Needs a host that permits outbound 587.
+#   neither         the console backend, which delivers nothing at all.
+#
+# `registration/checks.py` turns that last case into a check error when DEBUG
+# is off, because it otherwise reports every send as a success.
+if os.getenv('BREVO_API_KEY'):
+    EMAIL_BACKEND = 'anymail.backends.brevo.EmailBackend'
+    # Added only when the API route is in use, so that anyone on SMTP or the
+    # console does not need the package installed at all.
+    INSTALLED_APPS = INSTALLED_APPS + ['anymail']
+    ANYMAIL = {'BREVO_API_KEY': os.getenv('BREVO_API_KEY')}
+elif os.getenv('EMAIL_HOST'):
     EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
     EMAIL_HOST = os.getenv('EMAIL_HOST')
     EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))

@@ -8,6 +8,7 @@ Registration is a two-stage process because the Unit verifies payment by hand:
 """
 
 import io
+import logging
 
 import qrcode
 from django.conf import settings
@@ -19,8 +20,10 @@ from qrcode.image.styledpil import StyledPilImage
 from qrcode.image.styles.colormasks import SolidFillColorMask
 from qrcode.image.styles.moduledrawers.pil import RoundedModuleDrawer
 
+logger = logging.getLogger(__name__)
+
 # MSSN green, matching the site palette (accent-12).
-QR_FILL = (25, 59, 45)
+QR_FILL = (0, 110, 59)
 QR_BACK = (255, 255, 255)
 
 
@@ -93,6 +96,13 @@ def _send(registration, subject, txt_template, html_template, attach_qr):
     try:
         message.send(fail_silently=False)
     except Exception:
+        # Registration itself must not fail because a mail server did, but a
+        # bare `return False` loses the reason entirely and leaves the only
+        # evidence a "could not be sent" banner the delegate cannot act on.
+        logger.exception(
+            'Ticket mail failed for %s (%s) via %s',
+            registration.reference, registration.email, settings.EMAIL_BACKEND,
+        )
         return False
     return True
 

@@ -48,9 +48,11 @@ CSRF_TRUSTED_ORIGINS=https://$HOST
 SITE_URL=https://$HOST
 CONTACT_EMAIL=cohic2026@gmail.com
 
-# EMAIL_HOST is left unset on purpose. Free PythonAnywhere accounts block
-# outbound SMTP, so Django falls back to the console backend and ticket mail
-# is written to the server log instead of failing the registration.
+# Ticket mail goes over Brevo's HTTPS API, because free PythonAnywhere accounts
+# block outbound SMTP. Paste the key from Brevo > SMTP & API > API keys, then
+# reload the web app. Until it is filled in, no ticket is delivered and
+# \`manage.py check\` fails with mail.E001 saying so.
+BREVO_API_KEY=
 ENV
 else
     echo "==> .env already present, left alone"

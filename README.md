@@ -172,8 +172,22 @@ collects one flat ₦3,000 delegate fee; levies are the Unit's internal business
 Nothing works without this. Both the pending and the confirmed ticket depend on
 outgoing mail, and a ticket that never arrives is a delegate stuck at the gate.
 
-With `EMAIL_HOST` blank, Django prints mail to the console and **delivers
-nothing**. Fill in the SMTP block in `.env`, then prove it:
+Mail goes out over **Brevo's HTTPS API**, not SMTP. Free PythonAnywhere
+accounts block outbound SMTP entirely, and the API is unaffected by that. Put
+the key from Brevo's *SMTP & API > API keys* page into `.env`:
+
+```
+BREVO_API_KEY=xkeysib-...
+```
+
+`DEFAULT_FROM_EMAIL` must be an address Brevo has verified under *Senders*, or
+it rejects the send. `EMAIL_HOST` is still honoured as a fallback for hosts
+that do allow outbound 587, but `BREVO_API_KEY` wins when both are set.
+
+With neither set, Django prints mail to the console and **delivers nothing**.
+That case reports every send as a success, so with `DEBUG=False` it now fails
+`manage.py check` as `mail.E001` rather than going unnoticed. Prove delivery
+properly with:
 
 ```bash
 ./.venv/bin/python manage.py send_test_email you@example.com
@@ -223,11 +237,10 @@ migrates, collects static and seeds the dropdowns. The Web tab steps it prints
 at the end have to be done by hand; `deploy/pythonanywhere_wsgi.py` is the file
 to paste into the WSGI configuration, unedited.
 
-Two things to know about the free tier. Outbound SMTP is blocked, so the setup
-script leaves `EMAIL_HOST` unset and ticket mail goes to the server log rather
-than failing a registration. And Django 6.0 needs Python 3.12 or newer, so the
-web app and the virtualenv must both be on the newest interpreter the account
-offers.
+Two things to know about the free tier. Outbound SMTP is blocked, which is why
+mail goes over Brevo's API instead; set `BREVO_API_KEY` in `.env` and reload the
+web app. And Django 6.0 needs Python 3.12 or newer, so the web app and the
+virtualenv must both be on the newest interpreter the account offers.
 
 ### cPanel / LiteSpeed (production)
 

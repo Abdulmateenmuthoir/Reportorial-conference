@@ -5,3 +5,12 @@ python-dotenv==1.2.2
 qrcode==8.2
 sqlparse==0.5.5
 whitenoise==6.12.0
+
+# Ticket mail over Brevo's HTTPS API. Free PythonAnywhere accounts block
+# outbound SMTP, so the API is the only route that reaches a delegate.
+django-anymail==13.1
+requests==2.34.2
+certifi==2026.7.22
+charset-normalizer==3.4.9
+idna==3.18
+urllib3==2.7.0

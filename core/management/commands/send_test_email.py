@@ -24,20 +24,27 @@ class Command(BaseCommand):
 
         self.stdout.write('Current mail configuration')
         self.stdout.write(f'  backend    {backend}')
-        self.stdout.write(f'  host       {getattr(settings, "EMAIL_HOST", "") or "(not set)"}')
-        self.stdout.write(f'  port       {getattr(settings, "EMAIL_PORT", "") or "(not set)"}')
-        self.stdout.write(f'  TLS        {getattr(settings, "EMAIL_USE_TLS", False)}')
-        self.stdout.write(f'  user       {getattr(settings, "EMAIL_HOST_USER", "") or "(not set)"}')
-        pw = getattr(settings, 'EMAIL_HOST_PASSWORD', '')
-        self.stdout.write(f'  password   {"set (" + str(len(pw)) + " chars)" if pw else "(not set)"}')
+        if 'anymail' in backend:
+            key = getattr(settings, 'ANYMAIL', {}).get('BREVO_API_KEY', '')
+            self.stdout.write('  route      Brevo HTTPS API (no SMTP port needed)')
+            self.stdout.write(
+                f'  api key    {"set (" + str(len(key)) + " chars)" if key else "(not set)"}')
+        else:
+            self.stdout.write(f'  host       {getattr(settings, "EMAIL_HOST", "") or "(not set)"}')
+            self.stdout.write(f'  port       {getattr(settings, "EMAIL_PORT", "") or "(not set)"}')
+            self.stdout.write(f'  TLS        {getattr(settings, "EMAIL_USE_TLS", False)}')
+            self.stdout.write(f'  user       {getattr(settings, "EMAIL_HOST_USER", "") or "(not set)"}')
+            pw = getattr(settings, 'EMAIL_HOST_PASSWORD', '')
+            self.stdout.write(f'  password   {"set (" + str(len(pw)) + " chars)" if pw else "(not set)"}')
         self.stdout.write(f'  from       {settings.DEFAULT_FROM_EMAIL}')
         self.stdout.write('')
 
         if is_console:
             self.stdout.write(self.style.WARNING(
-                'EMAIL_HOST is not set, so Django is using the console backend.\n'
-                'The message below is printed here and goes nowhere. This is why\n'
-                'no ticket has ever arrived. Fill in the SMTP block in .env.'
+                'Neither BREVO_API_KEY nor EMAIL_HOST is set, so Django is using\n'
+                'the console backend. The message below is printed here and goes\n'
+                'nowhere. This is why no ticket has ever arrived. Set BREVO_API_KEY\n'
+                'in .env; on free PythonAnywhere the SMTP block cannot work.'
             ))
             self.stdout.write('')
 
@@ -59,10 +66,13 @@ class Command(BaseCommand):
             raise CommandError(
                 f'Send failed: {type(exc).__name__}: {exc}\n\n'
                 'Common causes:\n'
-                '  - Gmail needs a 16-character App Password, not the account password\n'
-                '  - wrong EMAIL_PORT (587 for TLS, 465 for SSL)\n'
-                '  - the host blocks outbound SMTP; use the provider on port 587\n'
-                '  - EMAIL_HOST_USER must be the full address, not just the mailbox name'
+                '  - the DEFAULT_FROM_EMAIL address is not a verified Brevo sender\n'
+                '  - the Brevo API key was revoked, or is an SMTP key rather than\n'
+                '    an API key (they are listed separately under SMTP & API)\n'
+                '  - on free PythonAnywhere, a host that is not on the proxy\n'
+                '    whitelist, which shows up as a timeout or a 403 from the proxy\n'
+                '  - on SMTP: Gmail needs a 16-character App Password, and\n'
+                '    EMAIL_HOST_USER must be the full address'
             )
 
         if is_console:
