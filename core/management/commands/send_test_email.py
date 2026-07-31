@@ -66,6 +66,10 @@ class Command(BaseCommand):
             raise CommandError(
                 f'Send failed: {type(exc).__name__}: {exc}\n\n'
                 'Common causes:\n'
+                '  - Brevo\'s "unrecognised IP address" 401 is not a bad key. It is\n'
+                '    the Authorised IPs feature, on by default for new accounts.\n'
+                '    Turn it off at app.brevo.com/security/authorised_ips: hosts\n'
+                '    send from rotating proxy IPs, so an allow-list will not hold\n'
                 '  - the DEFAULT_FROM_EMAIL address is not a verified Brevo sender\n'
                 '  - the Brevo API key was revoked, or is an SMTP key rather than\n'
                 '    an API key (they are listed separately under SMTP & API)\n'

@@ -180,8 +180,12 @@ the key from Brevo's *SMTP & API > API keys* page into `.env`:
 BREVO_API_KEY=xkeysib-...
 ```
 
-`DEFAULT_FROM_EMAIL` must be an address Brevo has verified under *Senders*, or
-it rejects the send. `EMAIL_HOST` is still honoured as a fallback for hosts
+Two Brevo settings have to be right or every send fails with a 401:
+
+- **Authorised IPs** (*Security > Authorised IPs*) is enabled on new accounts
+  and rejects unknown addresses. Turn it off. Hosting providers send from
+  rotating proxy IPs, so an allow-list breaks at random later.
+- **`DEFAULT_FROM_EMAIL`** must be an address verified under *Senders*. `EMAIL_HOST` is still honoured as a fallback for hosts
 that do allow outbound 587, but `BREVO_API_KEY` wins when both are set.
 
 With neither set, Django prints mail to the console and **delivers nothing**.
