@@ -1,10 +1,4 @@
-"""Organiser dashboard: verify payments, manage content, run camp check-in.
-
-Separate from /admin/ on purpose. The admin is fine for occasional edits, but
-the team needs a payment-verification queue that shows the receipt next to the
-delegate, a check-in screen that works on a phone, and counts that are true at
-a glance.
-"""
+"""Organiser dashboard: track delegates, manage content, run check-in."""
 
 import csv
 
@@ -20,30 +14,22 @@ from django.urls import reverse_lazy
 from django.utils import timezone
 
 from core.models import ContactMessage, GalleryAlbum, GalleryImage, Subscriber
-from registration.models import AreaCouncil, EventSession, Institution, Registration
-from registration.services import (
-    generate_qr_code,
-    send_confirmation_email,
-    send_pending_email,
-    send_rejection_email,
+from registration.models import (
+    AreaCouncil,
+    CentralBranch,
+    Institution,
+    Registration,
 )
+from registration.services import generate_qr_code, send_confirmation_email
 
 from .registry import CONTENT, get_content
 
 PAGE_SIZE = 40
-
-# One upload per request has to finish inside the host's request timeout, and
-# every file is decoded by Pillow to check it really is an image. Forty phone
-# photos is comfortable; a whole memory card is not.
 UPLOAD_BATCH_LIMIT = 40
 
 
 def staff_required(view):
-    """Gate a dashboard view behind the dashboard's own login page.
-
-    Django's `staff_member_required` sends people to the admin login, which is
-    the wrong door for the organising team.
-    """
+    """Gate a dashboard view behind the dashboard's own login page."""
     return user_passes_test(
         lambda u: u.is_active and u.is_staff,
         login_url='dashboard:login',
@@ -53,11 +39,9 @@ def staff_required(view):
 
 class DashboardLoginView(LoginView):
     template_name = 'dashboard/login.html'
-    redirect_authenticated_user = False   # see dispatch; avoids a redirect loop
+    redirect_authenticated_user = False
 
     def dispatch(self, request, *args, **kwargs):
-        # Sending an authenticated non-staff user to the dashboard would bounce
-        # them straight back here, forever. Only staff get redirected away.
         if request.user.is_authenticated and request.user.is_staff:
             return redirect('dashboard:overview')
         return super().dispatch(request, *args, **kwargs)
@@ -81,14 +65,13 @@ class DashboardLogoutView(LogoutView):
 
 
 def _counts():
-    """Numbers the team asks for constantly, in one query each."""
-    qs = Registration.objects.exclude(status__in=['cancelled', 'rejected'])
+    """Numbers the team checks at a glance."""
+    qs = Registration.objects.exclude(status='cancelled')
     return {
         'total': qs.count(),
-        'pending': Registration.objects.filter(status='pending').count(),
         'confirmed': qs.filter(status__in=['confirmed', 'checked_in']).count(),
         'checked_in': qs.filter(status='checked_in').count(),
-        'rejected': Registration.objects.filter(status='rejected').count(),
+        'cancelled': Registration.objects.filter(status='cancelled').count(),
         'email_failed': qs.filter(email_sent=False).count(),
         'unhandled_messages': ContactMessage.objects.filter(is_handled=False).count(),
         'subscribers': Subscriber.objects.count(),
@@ -98,26 +81,27 @@ def _counts():
 @staff_required
 def overview(request):
     counts = _counts()
-    sessions = EventSession.objects.all()
-
     checked_in_pct = 0
     if counts['confirmed']:
         checked_in_pct = round(counts['checked_in'] / counts['confirmed'] * 100)
 
     today = timezone.localdate()
+    active_regs = Registration.objects.exclude(status='cancelled')
+    category_labels = dict(Registration.CATEGORY_CHOICES)
+    by_category = [
+        (category_labels.get(row['category'], row['category']), row['n'])
+        for row in active_regs.values('category').annotate(n=Count('id')).order_by('-n')
+    ]
+
     return render(request, 'dashboard/overview.html', {
         'active': 'overview',
         'counts': counts,
-        'sessions': sessions,
         'checked_in_pct': checked_in_pct,
         'registered_today': Registration.objects.filter(created_at__date=today).count(),
         'recent': Registration.objects.select_related(
-            'session', 'institution', 'area_council')[:8],
-        'by_institution': (
-            Registration.objects.exclude(status__in=['cancelled', 'rejected'])
-            .values('institution__name')
-            .annotate(n=Count('id')).order_by('-n')[:8]
-        ),
+            'session', 'institution', 'area_council', 'central_branch'
+        )[:8],
+        'by_category': by_category,
         'content_counts': [
             (slug, cfg['label'], cfg['model'].objects.count())
             for slug, cfg in CONTENT.items()
@@ -125,23 +109,31 @@ def overview(request):
     })
 
 
-# ── Registrations & payment verification ───────────────────────────────────
+# ── Registrations ──────────────────────────────────────────────────────────
 
 def _filtered_registrations(request):
-    qs = Registration.objects.select_related('session', 'institution', 'area_council')
+    qs = Registration.objects.select_related(
+        'session', 'institution', 'area_council', 'central_branch'
+    )
 
     q = request.GET.get('q', '').strip()
     if q:
         qs = qs.filter(
-            Q(reference__icontains=q) | Q(full_name__icontains=q)
-            | Q(email__icontains=q) | Q(phone__icontains=q)
-            | Q(institution__name__icontains=q) | Q(institution_other__icontains=q)
-            | Q(payment_reference__icontains=q)
+            Q(reference__icontains=q)
+            | Q(full_name__icontains=q)
+            | Q(email__icontains=q)
+            | Q(phone__icontains=q)
+            | Q(institution__name__icontains=q)
+            | Q(institution_other__icontains=q)
+            | Q(area_council__name__icontains=q)
+            | Q(area_council_other__icontains=q)
+            | Q(central_branch__name__icontains=q)
+            | Q(central_branch_other__icontains=q)
         )
 
-    session = request.GET.get('session', '')
-    if session:
-        qs = qs.filter(session__slug=session)
+    category = request.GET.get('category', '')
+    if category:
+        qs = qs.filter(category=category)
 
     status = request.GET.get('status', '')
     if status:
@@ -154,6 +146,10 @@ def _filtered_registrations(request):
     council = request.GET.get('council', '')
     if council:
         qs = qs.filter(area_council_id=council)
+
+    central_branch = request.GET.get('central_branch', '')
+    if central_branch:
+        qs = qs.filter(central_branch_id=central_branch)
 
     gender = request.GET.get('gender', '')
     if gender:
@@ -179,16 +175,18 @@ def registrations(request):
         'total_found': qs.count(),
         'q': q,
         'counts': _counts(),
-        'sessions': EventSession.objects.all(),
         'institutions': Institution.objects.filter(is_active=True),
         'councils': AreaCouncil.objects.filter(is_active=True),
+        'central_branches': CentralBranch.objects.filter(is_active=True),
+        'category_choices': Registration.CATEGORY_CHOICES,
         'status_choices': Registration.STATUS_CHOICES,
         'gender_choices': Registration.GENDER_CHOICES,
         'current': {
-            'session': request.GET.get('session', ''),
+            'category': request.GET.get('category', ''),
             'status': request.GET.get('status', ''),
             'institution': request.GET.get('institution', ''),
             'council': request.GET.get('council', ''),
+            'central_branch': request.GET.get('central_branch', ''),
             'gender': request.GET.get('gender', ''),
             'unsent': request.GET.get('unsent', ''),
         },
@@ -199,26 +197,22 @@ def _registrations_csv(qs):
     response = HttpResponse(content_type='text/csv')
     stamp = timezone.localtime().strftime('%Y%m%d-%H%M')
     response['Content-Disposition'] = (
-        f'attachment; filename="cohic-registrations-{stamp}.csv"'
+        f'attachment; filename="uarc-registrations-{stamp}.csv"'
     )
     writer = csv.writer(response)
     writer.writerow([
-        'Reference', 'Name', 'Email', 'Phone', 'Gender', 'Institution',
-        'Area Council', 'Department', 'Level', 'Session', 'Medical notes',
-        'Amount', 'Payment reference', 'Status', 'Verified at', 'Verified by',
-        'Received email', 'Confirmed email', 'Registered at', 'Checked in at',
+        'Reference', 'Name', 'Email', 'Phone', 'Gender', 'Office / Role',
+        'Category', 'Branch / Institution', 'Department', 'Level',
+        'Medical notes', 'Status', 'Ticket email', 'Registered at',
+        'Checked in at',
     ])
     for r in qs.iterator():
         writer.writerow([
             r.reference, r.full_name, r.email, r.phone, r.get_gender_display(),
-            r.institution_name, r.area_council_name, r.department, r.level,
-            r.session.name, r.medical_notes, r.amount_paid, r.payment_reference,
-            r.get_status_display(),
-            timezone.localtime(r.verified_at).strftime('%Y-%m-%d %H:%M')
-            if r.verified_at else '',
-            r.verified_by.get_username() if r.verified_by else '',
+            r.get_office_display() if r.office else '',
+            r.get_category_display(), r.branch_name, r.department, r.level,
+            r.medical_notes, r.get_status_display(),
             'Yes' if r.email_sent else 'No',
-            'Yes' if r.confirmation_sent else 'No',
             timezone.localtime(r.created_at).strftime('%Y-%m-%d %H:%M'),
             timezone.localtime(r.checked_in_at).strftime('%Y-%m-%d %H:%M')
             if r.checked_in_at else '',
@@ -227,98 +221,25 @@ def _registrations_csv(qs):
 
 
 @staff_required
-def verification_queue(request):
-    """Everyone waiting on a payment check, oldest first.
-
-    This is the screen the finance team lives in before the camp: receipt on
-    the left, Confirm and Reject on the right, no navigation in between.
-    """
-    qs = (
-        Registration.objects.filter(status='pending')
-        .select_related('institution', 'area_council', 'session')
-        .order_by('created_at')
-    )
-
-    q = request.GET.get('q', '').strip()
-    if q:
-        qs = qs.filter(
-            Q(reference__icontains=q) | Q(full_name__icontains=q)
-            | Q(email__icontains=q) | Q(payment_reference__icontains=q)
-        )
-
-    page = Paginator(qs, 20).get_page(request.GET.get('page'))
-    return render(request, 'dashboard/verify.html', {
-        'active': 'verify',
-        'page_obj': page,
-        'q': q,
-        'total': qs.count(),
-        'counts': _counts(),
-    })
-
-
-def _confirm(request, reg):
-    """Verify a payment and send the confirmed ticket. Returns True if emailed."""
-    reg.verify(user=request.user)
-    if not reg.qr_code:
-        try:
-            generate_qr_code(reg)
-        except Exception:
-            pass
-    return send_confirmation_email(reg)
-
-
-@staff_required
 def registration_detail(request, pk):
     reg = get_object_or_404(
-        Registration.objects.select_related('session', 'institution', 'area_council'),
+        Registration.objects.select_related(
+            'session', 'institution', 'area_council', 'central_branch'
+        ),
         pk=pk,
     )
 
     if request.method == 'POST':
         action = request.POST.get('action')
 
-        if action == 'confirm':
-            if reg.is_verified:
-                flash.info(request, f'{reg.full_name} is already confirmed.')
-            elif _confirm(request, reg):
-                flash.success(
-                    request,
-                    f'{reg.full_name} confirmed. The ticket has been emailed to '
-                    f'{reg.email}.',
-                )
-            else:
-                flash.warning(
-                    request,
-                    f'{reg.full_name} is confirmed, but the email could not be '
-                    f'sent. Check the mail settings in .env, then resend.',
-                )
-
-        elif action == 'reject':
-            note = request.POST.get('review_note', '').strip()
-            reg.reject(note=note, user=request.user)
-            if send_rejection_email(reg):
-                flash.success(request, f'{reg.full_name} rejected and notified.')
-            else:
-                flash.warning(
-                    request,
-                    f'{reg.full_name} rejected, but the email could not be sent.',
-                )
-
-        elif action == 'reopen':
-            reg.status = 'pending'
-            reg.verified_at = None
-            reg.review_note = ''
-            reg.save(update_fields=['status', 'verified_at', 'review_note'])
-            flash.success(request, f'{reg.full_name} is back in the pending queue.')
-
-        elif action == 'check_in':
+        if action == 'check_in':
             if reg.status == 'checked_in':
                 flash.info(request, f'{reg.full_name} was already checked in.')
             elif reg.status != 'confirmed':
                 flash.error(
                     request,
-                    f'{reg.full_name} is not confirmed yet. Verify the payment '
-                    f'before admitting them.',
+                    f'{reg.full_name} is {reg.get_status_display().lower()}. '
+                    f'Reinstate the registration before checking in.',
                 )
             else:
                 reg.check_in()
@@ -336,10 +257,8 @@ def registration_detail(request, pk):
                     generate_qr_code(reg)
                 except Exception:
                     pass
-            sent = (send_confirmation_email(reg) if reg.is_verified
-                    else send_pending_email(reg))
-            if sent:
-                flash.success(request, f'Email resent to {reg.email}.')
+            if send_confirmation_email(reg):
+                flash.success(request, f'Ticket email resent to {reg.email}.')
             else:
                 flash.error(
                     request,
@@ -349,10 +268,12 @@ def registration_detail(request, pk):
         elif action == 'cancel':
             reg.status = 'cancelled'
             reg.save(update_fields=['status'])
-            flash.success(
-                request,
-                f'{reg.full_name} cancelled. The place is back in the pool.',
-            )
+            flash.success(request, f'{reg.full_name} cancelled.')
+
+        elif action == 'reinstate':
+            reg.status = 'confirmed'
+            reg.save(update_fields=['status'])
+            flash.success(request, f'{reg.full_name} reinstated as confirmed.')
 
         return redirect('dashboard:registration_detail', pk=reg.pk)
 
@@ -363,61 +284,21 @@ def registration_detail(request, pk):
 
 
 @staff_required
-def bulk_confirm(request):
-    """Confirm several pending delegates at once from the queue."""
-    if request.method != 'POST':
-        return redirect('dashboard:verify')
-
-    pks = request.POST.getlist('pk')
-    # Bounded, so one click cannot hang the request on a slow SMTP server.
-    pending = Registration.objects.filter(pk__in=pks, status='pending')[:50]
-
-    confirmed = failed = 0
-    for reg in pending:
-        if _confirm(request, reg):
-            confirmed += 1
-        else:
-            failed += 1
-
-    if confirmed:
-        flash.success(
-            request,
-            f'Confirmed {confirmed} delegate{"s" if confirmed != 1 else ""} '
-            f'and emailed their tickets.',
-        )
-    if failed:
-        flash.warning(
-            request,
-            f'{failed} confirmed but not emailed. Check the mail settings, '
-            f'then resend from the registrations list.',
-        )
-    if not confirmed and not failed:
-        flash.info(request, 'Nothing was selected.')
-    return redirect('dashboard:verify')
-
-
-@staff_required
 def resend_failed(request):
     """Bulk retry for everyone whose email never went out."""
     if request.method != 'POST':
         return redirect('dashboard:registrations')
 
-    pending = (
-        Registration.objects
-        .exclude(status__in=['cancelled', 'rejected'])
-        .filter(email_sent=False)
-    )
+    pending = Registration.objects.exclude(status='cancelled').filter(email_sent=False)
     sent = failed = 0
-    for reg in pending[:200]:      # bounded, so one click cannot hang on SMTP
+    for reg in pending[:200]:
         if not reg.qr_code:
             try:
                 generate_qr_code(reg)
             except Exception:
                 failed += 1
                 continue
-        ok = (send_confirmation_email(reg) if reg.is_verified
-              else send_pending_email(reg))
-        if ok:
+        if send_confirmation_email(reg):
             sent += 1
         else:
             failed += 1
@@ -427,30 +308,25 @@ def resend_failed(request):
     if failed:
         flash.error(
             request,
-            f'{failed} still failed. Check EMAIL_HOST and the app password in .env.',
+            f'{failed} still failed. Check the mail settings in .env.',
         )
     if not sent and not failed:
         flash.info(request, 'Every registration already has its email.')
     return redirect('dashboard:registrations')
 
 
-# ── Camp check-in ──────────────────────────────────────────────────────────
+# ── Conference check-in ────────────────────────────────────────────────────
 
 @staff_required
 def check_in_station(request):
-    """The screen the gate team keeps open on arrival day.
-
-    Scanning a ticket QR with any phone camera opens the ticket check-in URL
-    directly, so this page covers the other case: a delegate who has lost the
-    email and needs finding by name, reference or phone.
-    """
+    """The screen the gate team keeps open on arrival day."""
     q = request.GET.get('q', '').strip()
     results = []
     if q:
         results = list(
             Registration.objects
-            .select_related('session', 'institution', 'area_council')
-            .exclude(status__in=['cancelled', 'rejected'])
+            .select_related('session', 'institution', 'area_council', 'central_branch')
+            .exclude(status='cancelled')
             .filter(
                 Q(reference__icontains=q) | Q(full_name__icontains=q)
                 | Q(email__icontains=q) | Q(phone__icontains=q)
@@ -458,7 +334,6 @@ def check_in_station(request):
         )
 
     if request.method == 'POST':
-        # Either a row button (pk) or the in-page QR scanner (ticket_uid).
         ticket_uid = request.POST.get('ticket_uid')
         if ticket_uid:
             reg = Registration.objects.filter(ticket_uid=ticket_uid).first()
@@ -468,17 +343,11 @@ def check_in_station(request):
         else:
             reg = get_object_or_404(Registration, pk=request.POST.get('pk'))
 
-        if reg.status in ('cancelled', 'rejected'):
+        if reg.status == 'cancelled':
             flash.error(
                 request,
-                f'{reg.full_name} is {reg.get_status_display().lower()}. Do not '
-                f'admit without checking with the organisers.',
-            )
-        elif reg.status == 'pending':
-            flash.warning(
-                request,
-                f'{reg.full_name} has not been verified yet. Send them to the '
-                f'registration desk to confirm payment first.',
+                f'{reg.full_name} is cancelled. Do not admit without checking '
+                f'with the organisers.',
             )
         elif reg.status == 'checked_in':
             flash.info(
@@ -491,20 +360,20 @@ def check_in_station(request):
             flash.success(
                 request,
                 f'{reg.full_name} is in. Welcome. '
-                f'({reg.institution_name} · {reg.get_gender_display()})',
+                f'({reg.branch_name} · {reg.get_gender_display()})',
             )
         return redirect(f'{request.path}?q={q}' if q else request.path)
 
+    counts = _counts()
+    remaining = max(counts['confirmed'] - counts['checked_in'], 0)
     return render(request, 'dashboard/check_in_station.html', {
         'active': 'checkin',
         'q': q,
         'results': results,
-        'counts': _counts(),
-        'sessions': EventSession.objects.annotate(
-            present=Count('registrations', filter=Q(registrations__status='checked_in'))
-        ),
+        'counts': counts,
+        'remaining': remaining,
         'recent': Registration.objects.filter(status='checked_in')
-                                      .select_related('institution')
+                                      .select_related('institution', 'area_council', 'central_branch')
                                       .order_by('-checked_in_at')[:10],
     })
 
@@ -596,12 +465,7 @@ def content_delete(request, slug, pk):
 
 @staff_required
 def gallery_upload(request):
-    """Add many photos in one go.
-
-    The generic content form takes one file at a time, which is the wrong shape
-    for a gallery: the team comes back from an edition with a folder of photos.
-    Captions are optional and can be filled in later from the gallery list.
-    """
+    """Add many photos in one go."""
     albums = GalleryAlbum.objects.all()
 
     if request.method == 'POST':
@@ -615,8 +479,6 @@ def gallery_upload(request):
         if album_pk:
             album = get_object_or_404(GalleryAlbum, pk=album_pk)
 
-        # A ModelForm per file so Pillow rejects anything that is not an image,
-        # rather than the gallery filling up with broken thumbnails.
         Form = modelform_factory(GalleryImage, fields=['image'])
         saved, rejected = 0, []
         for uploaded in files[:UPLOAD_BATCH_LIMIT]:
@@ -688,7 +550,7 @@ def subscribers(request):
         response = HttpResponse(content_type='text/csv')
         stamp = timezone.localtime().strftime('%Y%m%d-%H%M')
         response['Content-Disposition'] = (
-            f'attachment; filename="cohic-subscribers-{stamp}.csv"'
+            f'attachment; filename="uarc-subscribers-{stamp}.csv"'
         )
         writer = csv.writer(response)
         writer.writerow(['Name', 'Email', 'Subscribed at'])

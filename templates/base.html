@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{{ COHIC.short_name }} | {{ COHIC.name }}{% endblock %}</title>
-<meta name="description" content="{% block description %}{{ COHIC.name }} ({{ COHIC.short_name }}): {{ COHIC.theme }}. {{ COHIC.date_display }}, {{ COHIC.venue }}. A programme of the {{ COHIC.organiser_full }}.{% endblock %}">
-<meta property="og:title" content="{{ COHIC.short_name }} | {{ COHIC.name }}">
-<meta property="og:description" content="{{ COHIC.theme }} &middot; {{ COHIC.date_display }} &middot; {{ COHIC.venue }}">
+<title>{% block title %}{{ EVENT.short_name }} | {{ EVENT.name }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ EVENT.name }} ({{ EVENT.short_name }}): {{ EVENT.theme }}. {{ EVENT.date_display }}, {{ EVENT.venue }}. A programme of the {{ EVENT.organiser_full }}.{% endblock %}">
+<meta property="og:title" content="{{ EVENT.short_name }} | {{ EVENT.name }}">
+<meta property="og:description" content="{{ EVENT.theme }} &middot; {{ EVENT.date_display }} &middot; {{ EVENT.venue }}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/Logo.png' %}">
 <meta name="twitter:card" content="summary">
@@ -128,12 +128,12 @@
 {% block splash %}
 <div id="splash" role="status" aria-label="Welcome">
   <div class="px-6 text-center">
-    <img src="{% static 'img/Logo.png' %}" alt="{{ COHIC.organiser_full }}"
+    <img src="{% static 'img/Logo.png' %}" alt="{{ EVENT.organiser_full }}"
          width="112" height="112" class="splash-float mx-auto mb-7 h-28 w-28">
-    <p class="splash-rise-2 eyebrow mb-3">{{ COHIC.acronym }} &middot; Oyo 2026</p>
+    <p class="splash-rise-2 eyebrow mb-3">{{ EVENT.acronym }} &middot; Oyo 2026</p>
     <h1 class="splash-rise-2 font-display text-4xl font-semibold tracking-tight text-accent-12 sm:text-5xl">You are welcome.</h1>
-    <p class="splash-rise-3 mt-4 text-[15px] text-ink-500">{{ COHIC.name }}</p>
-    <p class="splash-rise-4 mx-auto mt-3 max-w-md font-display text-[15px] italic leading-relaxed text-accent-11">&ldquo;{{ COHIC.theme }}&rdquo;</p>
+    <p class="splash-rise-3 mt-4 text-[15px] text-ink-500">{{ EVENT.name }}</p>
+    <p class="splash-rise-4 mx-auto mt-3 max-w-md font-display text-[15px] italic leading-relaxed text-accent-11">&ldquo;{{ EVENT.theme }}&rdquo;</p>
 
     <div id="splash-bar" class="splash-rise-4 mx-auto mt-9 h-[3px] w-40 overflow-hidden rounded-full bg-accent-4">
       <i id="splash-bar-fill" class="block h-full w-0 rounded-full bg-accent-9"></i>
@@ -149,10 +149,10 @@
 <!-- ── Announcement bar ─────────────────────────────────────────── -->
 <div class="bg-accent-12 text-accent-1">
   <div class="mx-auto flex max-w-container flex-wrap items-center justify-center gap-x-3 gap-y-1 px-6 py-2.5 text-center text-[13px]">
-    <span class="font-medium">{{ COHIC.date_display }}</span>
+    <span class="font-medium">{{ EVENT.date_display }}</span>
     <span class="text-accent-8">&bull;</span>
-    <span class="text-accent-5">{{ COHIC.venue_short }}</span>
-    <a href="{% url 'registration:register' %}" class="ml-1 font-semibold text-white underline underline-offset-4 hover:text-accent-6">Register for {{ COHIC.fee_display }} &rarr;</a>
+    <span class="text-accent-5">{{ EVENT.venue_short }}</span>
+    <a href="{% url 'registration:register' %}" class="ml-1 font-semibold text-white underline underline-offset-4 hover:text-accent-6">Register free &rarr;</a>
   </div>
 </div>
 
@@ -163,7 +163,7 @@
     <a href="{% url 'core:home' %}" class="flex shrink-0 items-center gap-2.5">
       <img src="{% static 'img/Logo.png' %}" alt="" width="40" height="40" class="h-10 w-10 shrink-0">
       <span class="leading-tight">
-        <span class="block font-display text-[17px] font-semibold tracking-tight text-accent-12">{{ COHIC.acronym }} 2026</span>
+        <span class="block font-display text-[17px] font-semibold tracking-tight text-accent-12">{{ EVENT.acronym }} 2026</span>
         <span class="block text-[10px] font-semibold uppercase tracking-[.16em] text-ink-400">MSSN Oyo Area Unit</span>
       </span>
     </a>
@@ -226,19 +226,19 @@
       <div class="lg:col-span-1">
         <div class="mb-4 flex items-center gap-2.5">
           <img src="{% static 'img/Logo.png' %}" alt="" width="40" height="40" class="h-10 w-10 shrink-0">
-          <span class="font-display text-[17px] font-semibold text-white">{{ COHIC.acronym }} 2026</span>
+          <span class="font-display text-[17px] font-semibold text-white">{{ EVENT.acronym }} 2026</span>
         </div>
-        <p class="text-[14px] leading-relaxed text-accent-6">{{ COHIC.name }}.</p>
-        <p class="mt-4 text-[13px] text-accent-7">A programme of the {{ COHIC.organiser }},<br>{{ COHIC.organiser_unit }}.</p>
+        <p class="text-[14px] leading-relaxed text-accent-6">{{ EVENT.name }}.</p>
+        <p class="mt-4 text-[13px] text-accent-7">A programme of the {{ EVENT.organiser }},<br>{{ EVENT.organiser_unit }}.</p>
       </div>
 
       <div>
         <h3 class="mb-4 text-[11px] font-semibold uppercase tracking-[.14em] text-accent-8">Pages</h3>
         <ul class="space-y-2.5 text-[14px]">
-          <li><a href="{% url 'core:about' %}" class="text-accent-4 transition hover:text-white">About COHIC</a></li>
+          <li><a href="{% url 'core:about' %}" class="text-accent-4 transition hover:text-white">About UaRC</a></li>
           <li><a href="{% url 'core:unit' %}" class="text-accent-4 transition hover:text-white">The Area Unit</a></li>
-          <li><a href="{% url 'core:programmes' %}" class="text-accent-4 transition hover:text-white">Beyond COHIC</a></li>
-          <li><a href="{% url 'core:events' %}" class="text-accent-4 transition hover:text-white">Camp Schedule</a></li>
+          <li><a href="{% url 'core:programmes' %}" class="text-accent-4 transition hover:text-white">Unit Programmes</a></li>
+          <li><a href="{% url 'core:events' %}" class="text-accent-4 transition hover:text-white">Conference Schedule</a></li>
           <li><a href="{% url 'core:gallery' %}" class="text-accent-4 transition hover:text-white">Photo Gallery</a></li>
           <li><a href="{% url 'core:blog' %}" class="text-accent-4 transition hover:text-white">Press &amp; News</a></li>
         </ul>
@@ -247,26 +247,26 @@
       <div>
         <h3 class="mb-4 text-[11px] font-semibold uppercase tracking-[.14em] text-accent-8">Attend</h3>
         <ul class="space-y-2.5 text-[14px]">
-          <li><a href="{% url 'registration:register' %}" class="text-accent-4 transition hover:text-white">Register ({{ COHIC.fee_display }})</a></li>
-          <li><a href="{% url 'core:donate' %}" class="text-accent-4 transition hover:text-white">Donate</a></li>
+          <li><a href="{% url 'registration:register' %}" class="text-accent-4 transition hover:text-white">Register (Free)</a></li>
+          <li><a href="{% url 'core:donate' %}" class="text-accent-4 transition hover:text-white">Donate &amp; Sponsor</a></li>
           <li><a href="{% url 'core:contact' %}" class="text-accent-4 transition hover:text-white">Contact us</a></li>
           <li><a href="{% url 'core:faq' %}" class="text-accent-4 transition hover:text-white">FAQ</a></li>
         </ul>
       </div>
 
       <div>
-        <h3 class="mb-4 text-[11px] font-semibold uppercase tracking-[.14em] text-accent-8">Convention</h3>
+        <h3 class="mb-4 text-[11px] font-semibold uppercase tracking-[.14em] text-accent-8">Conference</h3>
         <ul class="space-y-3 text-[14px] text-accent-4">
-          <li>{{ COHIC.date_display_long }}<br><span class="text-accent-7">{{ COHIC.duration_days }}-day residential camp</span></li>
-          <li>{{ COHIC.venue }}<br><span class="text-accent-7">{{ COHIC.venue_city }}</span></li>
-          <li><a href="mailto:{{ COHIC.email }}" class="underline underline-offset-4 transition hover:text-white">{{ COHIC.email }}</a></li>
+          <li>{{ EVENT.date_display_long }}<br><span class="text-accent-7">{{ EVENT.duration_days }}-day residential conference</span></li>
+          <li>{{ EVENT.venue }}<br><span class="text-accent-7">{{ EVENT.venue_city }}</span></li>
+          <li><a href="mailto:{{ EVENT.email }}" class="underline underline-offset-4 transition hover:text-white">{{ EVENT.email }}</a></li>
         </ul>
       </div>
     </div>
 
     <div class="mt-14 flex flex-col items-center justify-between gap-4 border-t border-accent-11 pt-8 text-center text-[13px] text-accent-7 sm:flex-row sm:text-left">
-      <p>&copy; {% now "Y" %} {{ COHIC.organiser_full }}. All rights reserved.</p>
-      <p>Website by the {{ COHIC.committee }}</p>
+      <p>&copy; {% now "Y" %} {{ EVENT.organiser_full }}. All rights reserved.</p>
+      <p>{{ EVENT.committee }}</p>
     </div>
   </div>
 </footer>

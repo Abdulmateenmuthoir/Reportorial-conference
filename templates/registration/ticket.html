@@ -1,32 +1,22 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Ticket {{ registration.reference }} | {{ COHIC.short_name }}{% endblock %}
+{% block title %}Ticket {{ registration.reference }} | {{ EVENT.short_name }}{% endblock %}
 {% block splash %}{% endblock %}
 
 {% block extra_head %}
 <style>
-  /* A ticket that cannot be printed cleanly is not a ticket. The meal card is
-     the back of the sheet, so it starts a new page and the site chrome goes. */
   @media print {
     header, footer, .no-print, body > div:first-of-type { display: none !important; }
     body { background: #fff; }
-    .ticket, .meal-ticket {
+    .ticket {
       border: 1px solid #d4d4d8 !important;
       box-shadow: none !important;
       break-inside: avoid;
       page-break-inside: avoid;
     }
-    .meal-ticket {
-      break-before: page;
-      page-break-before: always;
-      margin-top: 0 !important;
-    }
-    /* Print backgrounds, or the header band and the Pending stamp vanish. */
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  /* The status stamp sits over the ticket body at an angle, the way a rubber
-     stamp would, and stays legible in both screen and print. */
   .stamp {
     position: absolute; top: 50%; left: 50%;
     transform: translate(-50%, -50%) rotate(-14deg);
@@ -46,38 +36,16 @@
 
     <!-- ── Status message ─────────────────────────────────────────── -->
     <div class="no-print mb-8 text-center">
-      {% if registration.status == 'pending' %}
-        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100">
-          <svg class="h-7 w-7 text-amber-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>
-        </div>
-        <h1 class="mt-5 font-display text-3xl font-semibold tracking-tight text-accent-12">Registration received</h1>
-        <p class="mt-2.5 text-[15px] leading-relaxed text-ink-600">
-          Your place is held. We are verifying your payment, and this ticket reads
-          <span class="font-semibold text-amber-700">Pending</span> until that is done.
-          A confirmed ticket will be emailed to
-          <span class="font-medium text-ink-800">{{ registration.email }}</span>.
-        </p>
-      {% elif registration.status == 'rejected' %}
-        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
-          <svg class="h-7 w-7 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
-        </div>
-        <h1 class="mt-5 font-display text-3xl font-semibold tracking-tight text-accent-12">Payment not verified</h1>
-        <p class="mt-2.5 text-[15px] leading-relaxed text-ink-600">
-          {% if registration.review_note %}{{ registration.review_note }}{% else %}
-          We could not verify the receipt uploaded with this registration.{% endif %}
-          Please email <a href="mailto:{{ COHIC.email }}" class="font-medium text-accent-11 underline underline-offset-4">{{ COHIC.email }}</a>
-          quoting {{ registration.reference }}.
-        </p>
-      {% elif registration.status == 'cancelled' %}
+      {% if registration.status == 'cancelled' %}
         <h1 class="mt-5 font-display text-3xl font-semibold tracking-tight text-accent-12">This registration was cancelled</h1>
         <p class="mt-2.5 text-[15px] text-ink-600">
-          Contact <a href="mailto:{{ COHIC.email }}" class="font-medium text-accent-11 underline underline-offset-4">{{ COHIC.email }}</a> if this is a mistake.
+          Contact <a href="mailto:{{ EVENT.email }}" class="font-medium text-accent-11 underline underline-offset-4">{{ EVENT.email }}</a> if this is a mistake.
         </p>
       {% else %}
         <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent-3">
           <svg class="h-7 w-7 text-accent-11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
-        <h1 class="mt-5 font-display text-3xl font-semibold tracking-tight text-accent-12">Your place is confirmed</h1>
+        <h1 class="mt-5 font-display text-3xl font-semibold tracking-tight text-accent-12">Your registration is confirmed</h1>
         <p class="mt-2.5 text-[15px] text-ink-600">
           A copy of this ticket has been sent to <span class="font-medium text-ink-800">{{ registration.email }}</span>.
           Print it, or bring it on your phone.
@@ -85,15 +53,10 @@
       {% endif %}
     </div>
 
-    <!-- ══ TICKET: FRONT ═══════════════════════════════════════════ -->
+    <!-- ══ TICKET ══════════════════════════════════════════════════ -->
     <div class="ticket relative overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-sm">
 
-      <!-- Status stamp, over the whole card -->
-      {% if registration.status == 'pending' %}
-        <span class="stamp border-amber-600 text-amber-700">Pending</span>
-      {% elif registration.status == 'rejected' %}
-        <span class="stamp border-red-600 text-red-700">Not valid</span>
-      {% elif registration.status == 'cancelled' %}
+      {% if registration.status == 'cancelled' %}
         <span class="stamp border-ink-500 text-ink-600">Cancelled</span>
       {% elif registration.status == 'checked_in' %}
         <span class="stamp border-accent-11 text-accent-11">Admitted</span>
@@ -104,14 +67,13 @@
           <div class="flex items-start gap-3.5">
             <img src="{% static 'img/Logo.png' %}" alt="" width="44" height="44" class="h-11 w-11 shrink-0">
             <div>
-              <p class="text-[10.5px] font-semibold uppercase tracking-[.14em] text-accent-8">{{ COHIC.organiser_unit }}</p>
-              <p class="mt-1 font-display text-xl font-semibold text-white">{{ COHIC.short_name }}</p>
-              <p class="mt-0.5 text-[12px] italic text-accent-6">{{ COHIC.theme }}</p>
+              <p class="text-[10.5px] font-semibold uppercase tracking-[.14em] text-accent-8">{{ EVENT.organiser_unit }}</p>
+              <p class="mt-1 font-display text-xl font-semibold text-white">{{ EVENT.short_name }}</p>
+              <p class="mt-0.5 text-[12px] italic text-accent-6">{{ EVENT.theme }}</p>
             </div>
           </div>
           <span class="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wide
-            {% if registration.status == 'pending' %}bg-amber-300 text-amber-950
-            {% elif registration.status == 'confirmed' %}bg-accent-9 text-white
+            {% if registration.status == 'confirmed' %}bg-accent-9 text-white
             {% elif registration.status == 'checked_in' %}bg-white text-accent-12
             {% else %}bg-ink-300 text-ink-800{% endif %}">
             {{ registration.ticket_label }}
@@ -124,7 +86,9 @@
           <div>
             <p class="text-[11px] font-semibold uppercase tracking-[.12em] text-ink-400">Delegate</p>
             <p class="mt-1 font-display text-2xl font-semibold text-accent-12">{{ registration.full_name }}</p>
-            <p class="mt-0.5 text-[14px] text-ink-500">{{ registration.get_gender_display }}</p>
+            <p class="mt-0.5 text-[14px] text-ink-500">
+              {{ registration.get_gender_display }}{% if registration.office %} &middot; {{ registration.get_office_display }}{% endif %}
+            </p>
           </div>
 
           <div>
@@ -134,12 +98,12 @@
 
           <dl class="grid grid-cols-2 gap-4 border-t border-ink-100 pt-5 text-[13.5px]">
             <div class="col-span-2">
-              <dt class="text-ink-400">Institution</dt>
-              <dd class="mt-0.5 font-medium leading-snug text-ink-800">{{ registration.institution_name }}</dd>
+              <dt class="text-ink-400">Category</dt>
+              <dd class="mt-0.5 font-medium text-ink-800">{{ registration.get_category_display }}</dd>
             </div>
             <div class="col-span-2">
-              <dt class="text-ink-400">Area Council</dt>
-              <dd class="mt-0.5 font-medium text-ink-800">{{ registration.area_council_name }}</dd>
+              <dt class="text-ink-400">Branch / Institution</dt>
+              <dd class="mt-0.5 font-medium leading-snug text-ink-800">{{ registration.branch_name }}</dd>
             </div>
             {% if registration.department or registration.level %}
             <div class="col-span-2">
@@ -147,10 +111,10 @@
               <dd class="mt-0.5 font-medium text-ink-800">{{ registration.department }}{% if registration.department and registration.level %} &middot; {% endif %}{{ registration.level }}</dd>
             </div>
             {% endif %}
-            <div><dt class="text-ink-400">Dates</dt><dd class="mt-0.5 font-medium text-ink-800">{{ COHIC.date_display }}</dd></div>
-            <div><dt class="text-ink-400">Arrival</dt><dd class="mt-0.5 font-medium text-ink-800">{{ COHIC.arrival_time }}</dd></div>
-            <div class="col-span-2"><dt class="text-ink-400">Venue</dt><dd class="mt-0.5 font-medium leading-snug text-ink-800">{{ COHIC.venue }}, {{ COHIC.venue_city }}</dd></div>
-            <div class="col-span-2"><dt class="text-ink-400">Fee</dt><dd class="mt-0.5 font-medium text-ink-800">{{ COHIC.fee_display }} &middot; {{ registration.get_status_display }}</dd></div>
+            <div><dt class="text-ink-400">Dates</dt><dd class="mt-0.5 font-medium text-ink-800">{{ EVENT.date_display }}</dd></div>
+            <div><dt class="text-ink-400">Arrival</dt><dd class="mt-0.5 font-medium text-ink-800">{{ EVENT.arrival_time }}</dd></div>
+            <div class="col-span-2"><dt class="text-ink-400">Venue</dt><dd class="mt-0.5 font-medium leading-snug text-ink-800">{{ EVENT.venue }}</dd></div>
+            <div class="col-span-2"><dt class="text-ink-400">Status</dt><dd class="mt-0.5 font-medium text-ink-800">Free &middot; {{ registration.get_status_display }}</dd></div>
           </dl>
         </div>
 
@@ -161,78 +125,17 @@
           <div class="flex h-40 w-40 items-center justify-center rounded-xl border border-dashed border-ink-200 text-center text-[12px] text-ink-400">QR unavailable</div>
           {% endif %}
           <p class="mt-3 max-w-[10rem] text-center text-[11.5px] leading-snug text-ink-400">
-            {% if registration.is_verified %}Present this code at the camp gate
-            {% else %}Valid once your payment is verified{% endif %}
+            {% if registration.is_verified %}Present this code at the conference gate
+            {% else %}Registration cancelled{% endif %}
           </p>
         </div>
       </div>
 
       <div class="border-t border-dashed border-ink-200 bg-accent-1 px-8 py-5">
         <p class="text-[12.5px] leading-relaxed text-ink-500">
-          This ticket admits one delegate to the {{ COHIC.duration_days }}-day camp.
-          Residential: bring your bedding and toiletries. Enquiries:
-          <a href="mailto:{{ COHIC.email }}" class="font-medium text-accent-11 underline underline-offset-4">{{ COHIC.email }}</a>
-        </p>
-      </div>
-    </div>
-
-    <!-- ══ TICKET BACK: MEAL CARD ═════════════════════════════════ -->
-    {% comment %}
-      Printed on the reverse of the ticket. Deliberately empty: the catering
-      team ticks a box as each meal is served, which is why it is a paper grid
-      and not something the delegate can fill in.
-    {% endcomment %}
-    <div class="meal-ticket mt-8 overflow-hidden rounded-3xl border border-ink-200 bg-white shadow-sm">
-      <div class="flex items-start justify-between gap-4 border-b border-ink-200 bg-accent-2 px-6 py-5 sm:px-8">
-        <div class="flex items-start gap-3.5">
-          <img src="{% static 'img/Logo.png' %}" alt="" width="40" height="40" class="h-10 w-10 shrink-0">
-          <div>
-            <p class="text-[10.5px] font-semibold uppercase tracking-[.14em] text-accent-11">{{ COHIC.short_name }}</p>
-            <p class="mt-1 font-display text-xl font-semibold text-accent-12">Meal Ticket</p>
-            <p class="mt-0.5 text-[12px] text-ink-500">To be ticked by the catering team at each service.</p>
-          </div>
-        </div>
-        <div class="shrink-0 text-right">
-          <p class="text-[10.5px] font-semibold uppercase tracking-[.12em] text-ink-400">Delegate</p>
-          <p class="mt-1 text-[14px] font-semibold leading-snug text-accent-12">{{ registration.full_name }}</p>
-          <p class="mt-0.5 font-display text-[13px] font-semibold tracking-wider text-accent-11">{{ registration.reference }}</p>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[30rem] border-collapse text-center">
-          <thead>
-            <tr class="bg-accent-12 text-white">
-              <th class="border border-accent-11 px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[.1em]">Day</th>
-              {% for period in MEAL_PERIODS %}
-              <th class="border border-accent-11 px-4 py-3 text-[11px] font-semibold uppercase tracking-[.1em]">{{ period }}</th>
-              {% endfor %}
-            </tr>
-          </thead>
-          <tbody>
-            {% for number, label, date in CAMP_DAYS %}
-            <tr class="{% cycle 'bg-white' 'bg-accent-1' %}">
-              <td class="border border-ink-200 px-4 py-4 text-left">
-                <span class="block font-display text-[15px] font-semibold text-accent-12">{{ label }}</span>
-                <span class="block text-[11.5px] text-ink-500">{{ date }}</span>
-              </td>
-              {% for period in MEAL_PERIODS %}
-              <td class="border border-ink-200 px-4 py-4">
-                {# An empty box, sized to take a pen tick. #}
-                <span class="mx-auto block h-8 w-8 rounded-md border-2 border-ink-300"></span>
-              </td>
-              {% endfor %}
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-
-      <div class="border-t border-dashed border-ink-200 px-6 py-5 sm:px-8">
-        <p class="text-[12px] leading-relaxed text-ink-500">
-          Not transferable. One tick per delegate per service. A meal card with no
-          matching confirmed ticket is not to be served. Refer the delegate to
-          the registration desk.
+          This ticket admits one delegate to the {{ EVENT.duration_days }}-day residential conference.
+          Feeding, accommodation and souvenirs are arranged on site. Enquiries:
+          <a href="mailto:{{ EVENT.email }}" class="font-medium text-accent-11 underline underline-offset-4">{{ EVENT.email }}</a>
         </p>
       </div>
     </div>
@@ -240,14 +143,10 @@
     <!-- ── Actions ────────────────────────────────────────────────── -->
     <div class="no-print mt-8 flex flex-wrap justify-center gap-3">
       <button type="button" onclick="window.print()" class="rounded-xl bg-black px-6 py-3.5 text-[15px] font-semibold text-white transition hover:bg-accent-12">
-        Download ticket &amp; meal card (PDF)
+        Print / Download ticket (PDF)
       </button>
       <a href="{% url 'core:home' %}" class="rounded-xl border border-ink-200 bg-white px-6 py-3.5 text-[15px] font-semibold text-ink-800 transition hover:border-accent-9 hover:text-accent-11">Back to homepage</a>
     </div>
-    <p class="no-print mt-4 text-center text-[12.5px] leading-relaxed text-ink-500">
-      The meal card prints on the second page: print double-sided and it lands
-      on the back of your ticket.
-    </p>
   </div>
 </section>
 {% endblock %}

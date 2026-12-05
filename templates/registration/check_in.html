@@ -7,19 +7,13 @@
   <div class="mx-auto max-w-lg px-6 text-center">
 
     {% if not admitted %}
-      {# Pending, rejected or cancelled: the gate must not let them through. #}
       <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
         <svg class="h-8 w-8 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
-      <h1 class="mt-6 font-display text-3xl font-semibold text-accent-12">Do not admit yet</h1>
+      <h1 class="mt-6 font-display text-3xl font-semibold text-accent-12">Do not admit</h1>
       <p class="mt-2 text-[15px] leading-relaxed text-ink-600">
-        {% if registration.status == 'pending' %}
-          This delegate's payment has not been verified. Send them to the
-          registration desk. Do not let them in on this ticket.
-        {% else %}
-          This registration is {{ registration.get_status_display|lower }}.
-          Check with the organisers before admitting.
-        {% endif %}
+        This registration is {{ registration.get_status_display|lower }}.
+        Check with the organisers before admitting.
       </p>
     {% elif already %}
       <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100">
@@ -37,12 +31,15 @@
 
     <div class="mt-8 rounded-2xl border border-ink-100 bg-white p-7 text-left">
       <p class="font-display text-2xl font-semibold text-accent-12">{{ registration.full_name }}</p>
-      <p class="mt-1 text-[14px] text-ink-500">{{ registration.institution_name }}</p>
+      <p class="mt-1 text-[14px] text-ink-500">{{ registration.branch_name }}</p>
       <dl class="mt-5 grid grid-cols-2 gap-4 border-t border-ink-100 pt-5 text-[13.5px]">
         <div><dt class="text-ink-400">Reference</dt><dd class="mt-0.5 font-semibold text-accent-11">{{ registration.reference }}</dd></div>
         <div><dt class="text-ink-400">Status</dt><dd class="mt-0.5 font-medium text-ink-800">{{ registration.get_status_display }}</dd></div>
         <div><dt class="text-ink-400">Brother / Sister</dt><dd class="mt-0.5 font-medium text-ink-800">{{ registration.get_gender_display }}</dd></div>
-        <div><dt class="text-ink-400">Area Council</dt><dd class="mt-0.5 font-medium text-ink-800">{{ registration.area_council_name }}</dd></div>
+        <div><dt class="text-ink-400">Category</dt><dd class="mt-0.5 font-medium text-ink-800">{{ registration.get_category_display }}</dd></div>
+        {% if registration.office %}
+        <div class="col-span-2"><dt class="text-ink-400">Office / Role</dt><dd class="mt-0.5 font-medium text-ink-800">{{ registration.get_office_display }}</dd></div>
+        {% endif %}
         {% if registration.medical_notes %}
         <div class="col-span-2 rounded-lg bg-amber-50 p-3">
           <dt class="text-[12px] font-semibold uppercase tracking-wide text-amber-800">Medical / dietary</dt>

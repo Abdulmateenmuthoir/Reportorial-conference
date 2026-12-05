@@ -1,10 +1,7 @@
-"""QR ticket generation and the two emails a delegate receives.
+"""QR ticket generation and ticket confirmation email.
 
-Registration is a two-stage process because the Unit verifies payment by hand:
-
-  1. `send_pending_email`: we have your registration, here is your ticket,
-     it says Pending until the receipt is checked.
-  2. `send_confirmation_email`: payment verified, this ticket is now valid.
+Registration is free: there is no payment step, so delegates receive their
+confirmed QR ticket immediately upon registering.
 """
 
 import io
@@ -61,8 +58,7 @@ def generate_qr_code(registration, save=True):
 def _context(registration):
     return {
         'registration': registration,
-        'COHIC': settings.COHIC,
-        'PAYMENT': settings.PAYMENT,
+        'EVENT': settings.EVENT,
         'CAMP_DAYS': settings.CAMP_DAYS,
         'ticket_url': f'{settings.SITE_URL}{registration.get_absolute_url()}',
         # Email clients need an absolute URL; many block remote images until
@@ -78,7 +74,7 @@ def _send(registration, subject, txt_template, html_template, attach_qr):
         body=render_to_string(txt_template, context),
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[registration.email],
-        reply_to=[settings.COHIC['email']],
+        reply_to=[settings.EVENT['email']],
     )
     message.attach_alternative(render_to_string(html_template, context), 'text/html')
 
@@ -96,9 +92,6 @@ def _send(registration, subject, txt_template, html_template, attach_qr):
     try:
         message.send(fail_silently=False)
     except Exception:
-        # Registration itself must not fail because a mail server did, but a
-        # bare `return False` loses the reason entirely and leaves the only
-        # evidence a "could not be sent" banner the delegate cannot act on.
         logger.exception(
             'Ticket mail failed for %s (%s) via %s',
             registration.reference, registration.email, settings.EMAIL_BACKEND,
@@ -107,29 +100,10 @@ def _send(registration, subject, txt_template, html_template, attach_qr):
     return True
 
 
-def send_pending_email(registration):
-    """Registration received; the ticket is issued but reads Pending."""
-    subject = (
-        f'Registration received: {settings.COHIC["short_name"]} '
-        f'[{registration.reference}]'
-    )
-    ok = _send(
-        registration,
-        subject,
-        'registration/email/pending.txt',
-        'registration/email/pending.html',
-        attach_qr=True,
-    )
-    if ok:
-        registration.email_sent = True
-        registration.save(update_fields=['email_sent'])
-    return ok
-
-
 def send_confirmation_email(registration):
-    """Payment verified; this ticket admits the delegate."""
+    """Send the confirmed registration ticket with the QR code attached."""
     subject = (
-        f'Your place is confirmed: {settings.COHIC["short_name"]} '
+        f'Your registration ticket: {settings.EVENT["short_name"]} '
         f'[{registration.reference}]'
     )
     ok = _send(
@@ -140,21 +114,6 @@ def send_confirmation_email(registration):
         attach_qr=True,
     )
     if ok:
-        registration.confirmation_sent = True
-        registration.save(update_fields=['confirmation_sent'])
+        registration.email_sent = True
+        registration.save(update_fields=['email_sent'])
     return ok
-
-
-def send_rejection_email(registration):
-    """Payment could not be verified; tell the delegate what to do next."""
-    subject = (
-        f'Action needed on your {settings.COHIC["short_name"]} registration '
-        f'[{registration.reference}]'
-    )
-    return _send(
-        registration,
-        subject,
-        'registration/email/rejected.txt',
-        'registration/email/rejected.html',
-        attach_qr=False,
-    )

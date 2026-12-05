@@ -1,24 +1,18 @@
 from django import forms
-from django.conf import settings
 
-from .models import AreaCouncil, EventSession, Institution, Registration
+from .models import (
+    AreaCouncil,
+    CentralBranch,
+    EventSession,
+    Institution,
+    Registration,
+)
 
 INPUT = (
     'w-full rounded-xl border border-ink-200 bg-white px-4 py-3 text-[15px] '
     'text-ink-900 placeholder:text-ink-400 transition '
     'focus:border-accent-9 focus:outline-none focus:ring-2 focus:ring-accent-9/20'
 )
-
-FILE_INPUT = (
-    'w-full rounded-xl border border-dashed border-ink-300 bg-accent-1 px-4 py-3 '
-    'text-[14px] text-ink-700 file:mr-4 file:rounded-lg file:border-0 '
-    'file:bg-accent-12 file:px-4 file:py-2 file:text-[13px] file:font-semibold '
-    'file:text-white hover:file:bg-accent-11'
-)
-
-# A phone photograph of a receipt is routinely 4-6 MB, so the cap has to sit
-# above that; much higher and one upload can exhaust the host's request limit.
-MAX_RECEIPT_MB = 8
 
 
 class RegistrationForm(forms.ModelForm):
@@ -29,16 +23,18 @@ class RegistrationForm(forms.ModelForm):
             'email',
             'phone',
             'gender',
+            'office',
+            'category',
             'institution',
             'institution_other',
             'area_council',
             'area_council_other',
+            'central_branch',
+            'central_branch_other',
             'department',
             'level',
             'session',
             'medical_notes',
-            'receipt',
-            'payment_reference',
         ]
         widgets = {
             'full_name': forms.TextInput(
@@ -51,6 +47,8 @@ class RegistrationForm(forms.ModelForm):
                 attrs={'class': INPUT, 'placeholder': '+234 800 000 0000'}
             ),
             'gender': forms.Select(attrs={'class': INPUT}),
+            'office': forms.Select(attrs={'class': INPUT}),
+            'category': forms.Select(attrs={'class': INPUT, 'id': 'id_category'}),
             'institution': forms.Select(attrs={'class': INPUT, 'id': 'id_institution'}),
             'institution_other': forms.TextInput(attrs={
                 'class': INPUT,
@@ -60,6 +58,11 @@ class RegistrationForm(forms.ModelForm):
             'area_council_other': forms.TextInput(attrs={
                 'class': INPUT,
                 'placeholder': 'Type the name of your Area Council',
+            }),
+            'central_branch': forms.Select(attrs={'class': INPUT, 'id': 'id_central_branch'}),
+            'central_branch_other': forms.TextInput(attrs={
+                'class': INPUT,
+                'placeholder': 'Type the name of your Central Branch',
             }),
             'department': forms.TextInput(
                 attrs={'class': INPUT, 'placeholder': 'e.g. Computer Science'}
@@ -72,36 +75,28 @@ class RegistrationForm(forms.ModelForm):
                 'class': INPUT,
                 'placeholder': 'Allergies, medication or dietary needs (optional)',
             }),
-            'receipt': forms.ClearableFileInput(attrs={
-                'class': FILE_INPUT,
-                'accept': 'image/*',
-            }),
-            'payment_reference': forms.TextInput(attrs={
-                'class': INPUT,
-                'placeholder': 'Transaction reference (optional)',
-            }),
         }
         labels = {
             'full_name': 'Full name',
             'email': 'Email address',
             'phone': 'Phone number',
             'gender': 'Are you a brother or a sister?',
+            'office': 'Office / role in the Society',
+            'category': 'Delegate category',
             'institution': 'Higher institution',
-            'institution_other': 'If other, please specify',
+            'institution_other': 'Specify your institution',
             'area_council': 'Area Council',
-            'area_council_other': 'If other, please specify',
+            'area_council_other': 'Specify your Area Council',
+            'central_branch': 'Central Branch',
+            'central_branch_other': 'Specify your Central Branch',
             'department': 'Department / Course',
             'level': 'Level',
             'session': 'Registering for',
             'medical_notes': 'Medical or dietary needs',
-            'receipt': 'Upload your payment receipt',
-            'payment_reference': 'Transaction reference',
         }
         help_texts = {
-            'gender': 'Accommodation at the camp is arranged separately for '
+            'gender': 'Accommodation at the conference is arranged separately for '
                       'brothers and sisters.',
-            'receipt': 'A screenshot or clear photograph of the transfer. '
-                       'Your registration is verified against this.',
         }
 
     def __init__(self, *args, **kwargs):
@@ -111,40 +106,43 @@ class RegistrationForm(forms.ModelForm):
         self.fields['institution'].empty_label = 'Select your institution'
         self.fields['area_council'].queryset = AreaCouncil.objects.filter(is_active=True)
         self.fields['area_council'].empty_label = 'Select your Area Council'
+        self.fields['central_branch'].queryset = CentralBranch.objects.filter(is_active=True)
+        self.fields['central_branch'].empty_label = 'Select your Central Branch'
 
         open_sessions = EventSession.objects.filter(is_open=True)
         self.fields['session'].queryset = open_sessions
         self.fields['session'].empty_label = None
-        # COHIC normally runs as a single camp. With one session there is
-        # nothing to choose, so the template hides the field and this supplies
-        # the answer.
         self.only_session = open_sessions.first() if open_sessions.count() == 1 else None
         if self.only_session:
             self.fields['session'].initial = self.only_session
             self.fields['session'].required = False
 
-        # A plain choice field has no `empty_label`; its blank option is
-        # Django's "---------", which reads as a glitch on a public form.
         self.fields['gender'].choices = [
             ('', 'Select one'), *Registration.GENDER_CHOICES,
         ]
+        self.fields['office'].choices = [
+            ('', 'Select your office / role (optional)'), *Registration.OFFICE_CHOICES,
+        ]
+        self.fields['category'].choices = [
+            ('', 'Select your category'), *Registration.CATEGORY_CHOICES,
+        ]
 
-        for name in ('institution_other', 'area_council_other', 'department',
-                     'level', 'medical_notes', 'payment_reference'):
+        for name in (
+            'office',
+            'institution',
+            'institution_other',
+            'area_council',
+            'area_council_other',
+            'central_branch',
+            'central_branch_other',
+            'department',
+            'level',
+            'medical_notes',
+        ):
             self.fields[name].required = False
 
     def clean_email(self):
         return self.cleaned_data['email'].strip().lower()
-
-    def clean_receipt(self):
-        receipt = self.cleaned_data.get('receipt')
-        if receipt and receipt.size > MAX_RECEIPT_MB * 1024 * 1024:
-            raise forms.ValidationError(
-                f'That file is {receipt.size / 1024 / 1024:.1f} MB. Please upload '
-                f'an image under {MAX_RECEIPT_MB} MB; a screenshot is usually '
-                f'much smaller than a photograph.'
-            )
-        return receipt
 
     def clean_session(self):
         session = self.cleaned_data.get('session')
@@ -152,21 +150,59 @@ class RegistrationForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+        category = cleaned.get('category')
 
-        # "Other" is only useful if we learn what the other one is.
-        institution = cleaned.get('institution')
-        if institution and institution.is_other and not cleaned.get('institution_other'):
-            self.add_error(
-                'institution_other',
-                'Please type the name of your institution.',
-            )
+        if category == 'higher_institution':
+            institution = cleaned.get('institution')
+            if not institution:
+                self.add_error('institution', 'Please select your higher institution.')
+            elif institution.is_other and not (cleaned.get('institution_other') or '').strip():
+                self.add_error(
+                    'institution_other',
+                    'Please type the name of your institution.',
+                )
+            else:
+                cleaned['institution_other'] = (cleaned.get('institution_other') or '').strip()
+            cleaned['area_council'] = None
+            cleaned['area_council_other'] = ''
+            cleaned['central_branch'] = None
+            cleaned['central_branch_other'] = ''
 
-        council = cleaned.get('area_council')
-        if council and council.is_other and not cleaned.get('area_council_other'):
-            self.add_error(
-                'area_council_other',
-                'Please type the name of your Area Council.',
-            )
+        elif category == 'area_council':
+            council = cleaned.get('area_council')
+            if not council:
+                self.add_error('area_council', 'Please select your Area Council.')
+            elif council.is_other and not (cleaned.get('area_council_other') or '').strip():
+                self.add_error(
+                    'area_council_other',
+                    'Please type the name of your Area Council.',
+                )
+            else:
+                cleaned['area_council_other'] = (cleaned.get('area_council_other') or '').strip()
+            cleaned['institution'] = None
+            cleaned['institution_other'] = ''
+            cleaned['central_branch'] = None
+            cleaned['central_branch_other'] = ''
+            cleaned['department'] = ''
+            cleaned['level'] = ''
+
+        elif category == 'central_branch':
+            branch = cleaned.get('central_branch')
+            if not branch:
+                self.add_error('central_branch', 'Please select your Central Branch.')
+            elif branch.is_other and not (cleaned.get('central_branch_other') or '').strip():
+                self.add_error(
+                    'central_branch_other',
+                    'Please type the name of your Central Branch.',
+                )
+            else:
+                cleaned['central_branch_other'] = (cleaned.get('central_branch_other') or '').strip()
+            cleaned['institution'] = None
+            cleaned['institution_other'] = ''
+            cleaned['area_council'] = None
+            cleaned['area_council_other'] = ''
+            cleaned['department'] = ''
+            cleaned['level'] = ''
 
         session = cleaned.get('session')
         email = cleaned.get('email')
@@ -174,18 +210,13 @@ class RegistrationForm(forms.ModelForm):
         if session:
             if not session.is_open:
                 raise forms.ValidationError(
-                    'Registration for the convention is currently closed.'
-                )
-            if session.is_full:
-                raise forms.ValidationError(
-                    f'{session.name} has reached its capacity of {session.capacity} '
-                    f'delegates. Please contact us to join the waiting list.'
+                    'Registration for the conference is currently closed.'
                 )
             if email and Registration.objects.filter(
                 email=email, session=session
             ).exists():
                 raise forms.ValidationError(
-                    'This email address is already registered for the convention. '
+                    'This email address is already registered for the conference. '
                     'Check your inbox for your ticket, or contact us if you '
                     'believe this is a mistake.'
                 )
@@ -193,9 +224,7 @@ class RegistrationForm(forms.ModelForm):
 
     def save(self, commit=True):
         registration = super().save(commit=False)
-        # The fee is fixed, so record what we expect rather than asking the
-        # delegate to type an amount they could get wrong.
-        registration.amount_paid = settings.PAYMENT['amount']
+        registration.status = 'confirmed'
         if commit:
             registration.save()
         return registration

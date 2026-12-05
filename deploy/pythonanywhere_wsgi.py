@@ -22,9 +22,11 @@ import os
 import sys
 
 # The directory holding manage.py, i.e. where the repo was cloned. Set
-# COHIC_DIR in the Web tab if you cloned it somewhere other than ~/Cohic.
+# PROJECT_DIR in the Web tab if you cloned it somewhere other than
+# ~/Reportorial-conference.
 PROJECT_DIR = os.environ.get(
-    'COHIC_DIR', os.path.join(os.path.expanduser('~'), 'Cohic')
+    'PROJECT_DIR',
+    os.path.join(os.path.expanduser('~'), 'Reportorial-conference'),
 )
 
 if not os.path.isfile(os.path.join(PROJECT_DIR, 'manage.py')):
@@ -32,7 +34,7 @@ if not os.path.isfile(os.path.join(PROJECT_DIR, 'manage.py')):
     # be the first thing anyone hears about a wrong path.
     raise RuntimeError(
         f'No manage.py in {PROJECT_DIR}. Clone the repo there, or set '
-        f'COHIC_DIR to wherever it lives.'
+        f'PROJECT_DIR to wherever it lives.'
     )
 
 if PROJECT_DIR not in sys.path:

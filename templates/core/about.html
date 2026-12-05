@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}About | {{ COHIC.short_name }}{% endblock %}
+{% block title %}About | {{ EVENT.short_name }}{% endblock %}
 {% block splash %}{% endblock %}
 
 {% block content %}
@@ -8,12 +8,12 @@
     <div class="max-w-3xl">
       <p class="eyebrow">About</p>
       <h1 class="mt-3 font-display text-4xl font-semibold leading-tight tracking-tight text-accent-12 lg:text-5xl">
-        One council, every campus in Oyo State
+        Closing the administrative year with accountability
       </h1>
       <p class="mt-5 text-lg leading-relaxed text-ink-600">
-        The {{ COHIC.name }} is the annual convention of the higher-institution
-        branches of the {{ COHIC.organiser_full }}. For four residential days it
-        gathers delegates from more than forty campuses into a single camp.
+        The {{ EVENT.name }} is the annual gathering at which the
+        {{ EVENT.organiser_full }} formally closes its administrative year, reviews
+        reports from its organs, and equips members for stewardship and enterprise.
       </p>
     </div>
   </div>
@@ -24,74 +24,71 @@
     <div class="prose prose-lg max-w-none text-ink-600 prose-headings:font-display prose-headings:text-accent-12">
       <h2>The theme</h2>
       <p>
-        This convention holds under the theme
-        <strong><em>{{ COHIC.theme }}</em></strong>. It is the thread that runs
-        through every lecture and every session across the four days, and the
-        speakers are each assigned a topic that speaks to it.
+        This year&rsquo;s conference holds under the theme
+        <strong><em>{{ EVENT.theme }}</em></strong>, reminding every member that a
+        position in the Society is an <em>amanah</em> (trust) for which the holder
+        will give account to Allah and to the people served, not a reward to be
+        enjoyed.
       </p>
 
-      <h2>It is a camp, not a conference</h2>
+      <h2>A three-day residential conference</h2>
       <p>
-        Delegates do not come and go. They arrive at
-        <strong>{{ COHIC.arrival_time }}</strong> and stay on site until
-        <strong>{{ COHIC.departure_time }}</strong>, sleeping at the venue for the
-        whole of the convention. That is deliberate: the value of COHIC is as much
-        in the hours between sessions as in the sessions themselves.
-      </p>
-      <p>
-        Because it is residential, bring your bedding, toiletries and a modest
-        change of clothes for the four days. Meals are provided, and every delegate
-        carries a meal card, printed on the back of the ticket, ticked
-        off at each service.
+        Delegates arrive at <strong>{{ EVENT.arrival_time }}</strong> at
+        <strong>{{ EVENT.venue }}</strong> and stay on site until
+        <strong>{{ EVENT.departure_time }}</strong>. The Conference Committee is
+        making adequate arrangements for delegates&rsquo; feeding, accommodation
+        and souvenirs throughout the conference.
       </p>
 
-      <h2>Bringing the institutions together</h2>
+      <h2>Reports &amp; Accountability</h2>
       <p>
-        A student at The Polytechnic of Ibadan and a student at The Oke-Ogun
-        Polytechnic in Saki are in the same Unit and rarely in the same room. One of
-        the stated purposes of the convention is to change that: to build working
-        relationships between branches that outlast the camp and carry back to
-        campus.
+        The platform brings together Higher Institution, Area Council, and
+        Central Branch Umara as the Secretariat presents its administrative report,
+        the Directorate of Secondary Schools Coordination (DSSC) presents its
+        report, and the Auditors present the financial report, followed by
+        open-floor deliberations on strengthening relationships across all strata.
       </p>
 
-      <h2>A technology track</h2>
+      <h2>Business Summit: {{ EVENT.summit_title }}</h2>
       <p>
-        Alongside the lectures, the convention runs hands-on technology sessions.
-        Practical skills, taught to be used: the sort of thing a delegate can
-        take back to their branch and put to work immediately.
+        Held alongside the Conference is the Business Summit
+        (<em>{{ EVENT.summit_subtitle }}</em>). Designed to prepare members for
+        economic self-reliance, it includes sessions on Ideation, Building a
+        Market-Ready Enterprise, Agribusiness &amp; Value Creation, an
+        Entrepreneurial Spotlight, a Practical Business Clinic, Scaling &amp;
+        Funding, and a member exhibition.
       </p>
 
-      <h2>Who can attend</h2>
+      <h2>Who is expected to attend</h2>
       <ul>
-        <li>Students of any higher institution in Oyo State under the Area Unit</li>
-        <li>Executives and members of the higher-institution branches</li>
-        <li>Delegates nominated by their Area Council</li>
-        <li>Alumni and well-wishers of the Unit, by arrangement</li>
+        <li>All Area Council Umara</li>
+        <li>All Higher Institution Umara</li>
+        <li>All Central Branch Umara</li>
+        <li>Amirs, Ameerahs, Secretaries and PROs of all Branches and Area Councils</li>
+        <li>Leaders, past leaders, and members of MSSN</li>
       </ul>
 
-      <h2>Registration &amp; the delegate fee</h2>
+      <h2>Free registration</h2>
       <p>
-        The delegate fee is <strong>{{ COHIC.fee_display }}</strong> for the four
-        days. Payment is by transfer to the Unit account; the site does not process
-        card payments. You upload your receipt as part of registering, receive a
-        provisional ticket immediately, and the Unit verifies the payment by hand
-        before emailing your confirmed ticket. Until then your ticket carries a
-        <strong>Pending</strong> stamp.
+        Conference attendance is <strong>free</strong> for Higher Institutions,
+        Area Councils, and Central Branches. Register online by selecting your
+        category and branch, and your confirmed QR ticket is emailed to you
+        immediately.
       </p>
     </div>
 
     <div class="mt-12 grid gap-4 sm:grid-cols-3">
       <div class="rounded-2xl border border-ink-100 p-6">
-        <p class="font-display text-3xl font-semibold text-accent-12">{{ COHIC.duration_days }}</p>
+        <p class="font-display text-3xl font-semibold text-accent-12">{{ EVENT.duration_days }}</p>
         <p class="mt-1 text-[13.5px] text-ink-500">Days, residential</p>
       </div>
       <div class="rounded-2xl border border-ink-100 p-6">
-        <p class="font-display text-3xl font-semibold text-accent-12">{{ institutions_count|default:"40" }}+</p>
-        <p class="mt-1 text-[13.5px] text-ink-500">Institutions under the Unit</p>
+        <p class="font-display text-3xl font-semibold text-accent-12">{{ institutions_count|default:"46" }} / {{ councils_count|default:"16" }} / {{ branches_count|default:"19" }}</p>
+        <p class="mt-1 text-[13.5px] text-ink-500">Institutions, Councils &amp; Central Branches</p>
       </div>
       <div class="rounded-2xl border border-accent-8 bg-accent-2 p-6">
-        <p class="font-display text-3xl font-semibold text-accent-12">{{ COHIC.year }}</p>
-        <p class="mt-1 text-[13.5px] font-semibold text-accent-11">This year's convention</p>
+        <p class="font-display text-3xl font-semibold text-accent-12">{{ EVENT.fee_display }}</p>
+        <p class="mt-1 text-[13.5px] font-semibold text-accent-11">Delegate registration</p>
       </div>
     </div>
 
@@ -106,8 +103,8 @@
 <section class="border-t border-ink-100 bg-accent-1">
   <div class="mx-auto max-w-container px-6 py-16">
     <div class="mb-10 max-w-2xl">
-      <p class="eyebrow">Previous editions</p>
-      <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-accent-12">What people say about COHIC</h2>
+      <p class="eyebrow">Stewardship &amp; Impact</p>
+      <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-accent-12">Core pillars of the conference</h2>
     </div>
     <div class="grid gap-5 md:grid-cols-3">
       {% for testimonial in testimonials %}

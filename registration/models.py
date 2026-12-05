@@ -56,27 +56,46 @@ class AreaCouncil(models.Model):
         verbose_name_plural = 'Area Councils'
 
     def __str__(self):
-        # "Other" would read badly as "Other Area Council".
         if self.is_other:
             return self.name
         return f'{self.name} Area Council'
 
 
-class EventSession(models.Model):
-    """A registrable session.
+class CentralBranch(models.Model):
+    """A Central Branch of the Unit.
 
-    COHIC is one four-day residential camp, so in practice there is a single
-    open session. The model is kept because it carries the capacity that the
-    registration form enforces, and because the Unit may later want a second
-    stream (day delegates, for instance) without a code change.
+    `name` holds the bare name ("Saki"); every display adds the words
+    "Central Branch" after it unless it is the "Other" row.
     """
+
+    name = models.CharField(max_length=160, unique=True)
+    order = models.PositiveIntegerField(default=0)
+    is_other = models.BooleanField(
+        default=False,
+        help_text='The "Other" row. Selecting it asks the delegate to type '
+                  'their branch. Keep exactly one of these.',
+    )
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['is_other', 'order', 'name']
+        verbose_name = 'Central Branch'
+        verbose_name_plural = 'Central Branches'
+
+    def __str__(self):
+        if self.is_other:
+            return self.name
+        return f'{self.name} Central Branch'
+
+
+class EventSession(models.Model):
+    """A registrable conference session."""
 
     name = models.CharField(max_length=160)
     slug = models.SlugField(max_length=160, unique=True)
     description = models.TextField(blank=True)
     starts_at_label = models.CharField(max_length=80, blank=True)
     venue = models.CharField(max_length=255, blank=True)
-    capacity = models.PositiveIntegerField(default=1000)
     is_open = models.BooleanField(default=True)
     order = models.PositiveIntegerField(default=0)
 
@@ -88,58 +107,47 @@ class EventSession(models.Model):
 
     @property
     def confirmed_count(self):
-        """Delegates holding a place: verified, or awaiting verification.
-
-        A pending delegate has paid and is waiting on the Unit, so their place
-        is held. Counting only verified ones would oversell the camp.
-        """
-        return self.registrations.filter(
-            status__in=['pending', 'confirmed', 'checked_in']
-        ).count()
-
-    @property
-    def verified_count(self):
         return self.registrations.filter(
             status__in=['confirmed', 'checked_in']
         ).count()
 
-    @property
-    def seats_left(self):
-        return max(self.capacity - self.confirmed_count, 0)
-
-    @property
-    def is_full(self):
-        return self.seats_left <= 0
-
-    @property
-    def percent_filled(self):
-        if not self.capacity:
-            return 0
-        return min(round(self.confirmed_count / self.capacity * 100), 100)
-
 
 class Registration(models.Model):
-    """One delegate at the camp.
+    """One delegate registered for the conference.
 
-    The Unit does not collect payment through the site. A delegate transfers
-    the fee, uploads the receipt here, and lands on `pending`. The dashboard
-    shows that receipt beside their details; a member of the team verifies it
-    and confirms, and that is what sends the confirmed ticket.
+    Registration is free: there is no payment step. Delegates pick their
+    category (Higher Institution, Area Council, or Central Branch), select
+    their branch (or specify Other), and immediately receive a confirmed
+    QR ticket by email.
     """
 
     STATUS_CHOICES = [
-        ('pending', 'Pending verification'),
         ('confirmed', 'Confirmed'),
         ('checked_in', 'Checked In'),
-        ('rejected', 'Payment rejected'),
         ('cancelled', 'Cancelled'),
     ]
 
-    # A residential camp sleeps delegates on site, so accommodation has to be
-    # planned by gender before anyone arrives.
+    # A residential conference sleeps delegates on site, so accommodation has
+    # to be planned by gender before anyone arrives.
     GENDER_CHOICES = [
         ('brother', 'Brother'),
         ('sister', 'Sister'),
+    ]
+
+    CATEGORY_CHOICES = [
+        ('higher_institution', 'Higher Institution'),
+        ('area_council', 'Area Council'),
+        ('central_branch', 'Central Branch'),
+    ]
+
+    OFFICE_CHOICES = [
+        ('amir_ameerah', 'Amir / Ameerah'),
+        ('secretary', 'Secretary'),
+        ('pro', 'PRO (Public Relations Officer)'),
+        ('executive', 'Executive Member'),
+        ('past_leader', 'Past Leader'),
+        ('member', 'Member'),
+        ('guest', 'Guest / Invited Participant'),
     ]
 
     reference = models.CharField(max_length=20, unique=True, editable=False)
@@ -149,18 +157,32 @@ class Registration(models.Model):
     email = models.EmailField()
     phone = models.CharField(max_length=40)
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES)
+    office = models.CharField(
+        max_length=30, choices=OFFICE_CHOICES, blank=True,
+        help_text='Your office or role in the Society, if applicable.',
+    )
 
+    category = models.CharField(
+        max_length=25, choices=CATEGORY_CHOICES, default='higher_institution'
+    )
     institution = models.ForeignKey(
-        Institution, on_delete=models.PROTECT, related_name='registrations'
+        Institution, on_delete=models.PROTECT, null=True, blank=True,
+        related_name='registrations',
     )
     institution_other = models.CharField(
         max_length=200, blank=True,
         help_text='Filled in only when the delegate picked "Other".',
     )
     area_council = models.ForeignKey(
-        AreaCouncil, on_delete=models.PROTECT, related_name='registrations'
+        AreaCouncil, on_delete=models.PROTECT, null=True, blank=True,
+        related_name='registrations',
     )
     area_council_other = models.CharField(max_length=160, blank=True)
+    central_branch = models.ForeignKey(
+        CentralBranch, on_delete=models.PROTECT, null=True, blank=True,
+        related_name='registrations',
+    )
+    central_branch_other = models.CharField(max_length=160, blank=True)
 
     department = models.CharField(max_length=200, blank=True)
     level = models.CharField(max_length=40, blank=True)
@@ -173,34 +195,10 @@ class Registration(models.Model):
         help_text='Allergies, medication or dietary requirements.',
     )
 
-    # ── Payment ────────────────────────────────────────────────────────────
-    receipt = models.ImageField(
-        upload_to='receipts/',
-        help_text='Screenshot or photograph of the transfer receipt.',
-    )
-    payment_reference = models.CharField(
-        max_length=120, blank=True,
-        help_text="The bank's transaction reference, if the delegate has it.",
-    )
-    amount_paid = models.PositiveIntegerField(default=0)
-
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
-    verified_at = models.DateTimeField(null=True, blank=True)
-    verified_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
-        null=True, blank=True, related_name='verified_registrations',
-    )
-    review_note = models.CharField(
-        max_length=255, blank=True,
-        help_text='Why a payment was rejected. Included in the email.',
-    )
-
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='confirmed')
     qr_code = models.ImageField(upload_to='tickets/', blank=True)
     email_sent = models.BooleanField(
-        default=False, help_text='The "registration received" email went out.'
-    )
-    confirmation_sent = models.BooleanField(
-        default=False, help_text='The confirmed-ticket email went out.'
+        default=False, help_text='The confirmation ticket email went out.'
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -224,9 +222,10 @@ class Registration(models.Model):
 
     @staticmethod
     def _generate_reference():
-        """Human-readable ticket reference, e.g. COH-3F9K2A."""
+        """Human-readable ticket reference, e.g. RC-3F9K2A."""
+        prefix = settings.EVENT.get('reference_prefix', 'RC')
         while True:
-            candidate = f'COH-{uuid.uuid4().hex[:6].upper()}'
+            candidate = f'{prefix}-{uuid.uuid4().hex[:6].upper()}'
             if not Registration.objects.filter(reference=candidate).exists():
                 return candidate
 
@@ -236,17 +235,21 @@ class Registration(models.Model):
     # ── Display helpers ────────────────────────────────────────────────────
 
     @property
-    def institution_name(self):
-        """What the delegate actually typed, when they picked "Other"."""
-        if self.institution.is_other and self.institution_other:
-            return self.institution_other
-        return self.institution.name
-
-    @property
-    def area_council_name(self):
-        if self.area_council.is_other and self.area_council_other:
-            return f'{self.area_council_other} Area Council'
-        return str(self.area_council)
+    def branch_name(self):
+        """Human-readable name of the delegate's institution, council, or branch."""
+        if self.category == 'higher_institution' and self.institution:
+            if self.institution.is_other and self.institution_other:
+                return self.institution_other
+            return self.institution.name
+        if self.category == 'area_council' and self.area_council:
+            if self.area_council.is_other and self.area_council_other:
+                return f'{self.area_council_other} Area Council'
+            return str(self.area_council)
+        if self.category == 'central_branch' and self.central_branch:
+            if self.central_branch.is_other and self.central_branch_other:
+                return f'{self.central_branch_other} Central Branch'
+            return str(self.central_branch)
+        return '-'
 
     @property
     def is_verified(self):
@@ -256,33 +259,12 @@ class Registration(models.Model):
     def ticket_label(self):
         """The word stamped across the ticket."""
         return {
-            'pending': 'Pending',
             'confirmed': 'Confirmed',
             'checked_in': 'Checked In',
-            'rejected': 'Not valid',
             'cancelled': 'Cancelled',
         }.get(self.status, self.status.title())
 
     # ── Transitions ────────────────────────────────────────────────────────
-
-    def verify(self, user=None):
-        """Payment checked and accepted. This is what makes a ticket valid."""
-        self.status = 'confirmed'
-        self.verified_at = timezone.now()
-        self.verified_by = user if (user and user.is_authenticated) else None
-        self.review_note = ''
-        self.save(update_fields=[
-            'status', 'verified_at', 'verified_by', 'review_note',
-        ])
-
-    def reject(self, note='', user=None):
-        self.status = 'rejected'
-        self.verified_at = timezone.now()
-        self.verified_by = user if (user and user.is_authenticated) else None
-        self.review_note = note
-        self.save(update_fields=[
-            'status', 'verified_at', 'verified_by', 'review_note',
-        ])
 
     def check_in(self):
         self.status = 'checked_in'

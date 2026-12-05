@@ -1,39 +1,37 @@
-{{ COHIC.name|upper }} ({{ COHIC.acronym }}) {{ COHIC.year }}
-"{{ COHIC.theme }}"
-{{ COHIC.organiser_full }}
+{{ EVENT.full_title|upper }} ({{ EVENT.short_name }})
+"{{ EVENT.theme }}"
+{{ EVENT.organiser_full }}
 
-Dear {{ registration.full_name }},
+As-Salāmu Alaykum {{ registration.full_name }},
 
-PAYMENT VERIFIED. YOUR PLACE AT THE CAMP IS CONFIRMED.
+YOUR REGISTRATION IS CONFIRMED.
 
-We have verified your payment of {{ PAYMENT.amount_display }}. The ticket
-attached to this email now admits you.
+Registration is free, and your QR ticket attached to this email admits you to
+the conference.
 
 YOUR TICKET
-  Reference    : {{ registration.reference }}
-  Institution  : {{ registration.institution_name }}
-  Area Council : {{ registration.area_council_name }}
-  Delegate     : {{ registration.get_gender_display }}
-  Status       : Confirmed
+  Reference            : {{ registration.reference }}
+  Category             : {{ registration.get_category_display }}
+  Branch / Institution : {{ registration.branch_name }}
+{% if registration.office %}  Office / Role        : {{ registration.get_office_display }}
+{% endif %}  Delegate             : {{ registration.get_gender_display }}
+  Status               : Confirmed (Free)
 
-CONVENTION DETAILS
-  Dates   : {{ COHIC.date_display_long }}
-  Arrival : {{ COHIC.arrival_time }}
-  Venue   : {{ COHIC.venue }}, {{ COHIC.venue_city }}
-  Lodging : On site. This is a {{ COHIC.duration_days }}-day residential camp
+CONFERENCE DETAILS
+  Dates     : {{ EVENT.date_display_long }}
+  Arrival   : {{ EVENT.arrival_time }}
+  Departure : {{ EVENT.departure_time }}
+  Venue     : {{ EVENT.venue }}
+  Lodging   : Three-day residential conference (feeding, accommodation and souvenirs arranged)
 
-Present the QR ticket, printed or on your phone, at the camp gate. Printed
-double-sided, your meal card for the four days sits on the back, so bring it.
+Present the QR ticket, printed or on your phone, at the gate on arrival.
 
 View and print your ticket:
 {{ ticket_url }}
 
-WHAT TO BRING
-  Bedding, toiletries and a modest change of clothes for the four days.
+For any enquiries, reply to this email or write to {{ EVENT.email }}.
 
-For any enquiries, reply to this email or write to {{ COHIC.email }}.
+Jazakumullahu Khairan.
 
-We look forward to welcoming you.
-
-{{ COHIC.organiser_full }}
-{{ COHIC.committee }}
+{{ EVENT.organiser_full }}
+{{ EVENT.committee }}

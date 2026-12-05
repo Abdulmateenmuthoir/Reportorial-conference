@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Dashboard{% endblock %} | {{ COHIC.short_name }}</title>
+<title>{% block title %}Dashboard{% endblock %} | {{ EVENT.short_name }}</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="any">
 
@@ -83,7 +83,7 @@
     <a href="{% url 'dashboard:overview' %}" class="mb-6 flex items-center gap-2.5 px-1.5 pt-1.5">
       <img src="{% static 'img/Logo.png' %}" alt="" width="36" height="36" class="h-9 w-9">
       <span class="leading-tight">
-        <span class="block font-display text-[15px] font-semibold text-white">{{ COHIC.acronym }} {{ COHIC.year }}</span>
+        <span class="block font-display text-[15px] font-semibold text-white">{{ EVENT.acronym }} {{ EVENT.year }}</span>
         <span class="block text-[10px] font-semibold uppercase tracking-[.14em] text-accent-7">Dashboard</span>
       </span>
     </a>
@@ -91,10 +91,6 @@
     <a href="{% url 'dashboard:overview' %}" class="nav-link {% if active == 'overview' %}is-active{% endif %}">Overview</a>
 
     <p class="nav-head">Delegates</p>
-    <a href="{% url 'dashboard:verify' %}" class="nav-link {% if active == 'verify' %}is-active{% endif %}">
-      <span>Verify payments</span>
-      {% if nav_pending %}<span class="rounded-full bg-amber-300 px-2 py-0.5 text-[11px] font-bold text-amber-950">{{ nav_pending }}</span>{% endif %}
-    </a>
     <a href="{% url 'dashboard:registrations' %}" class="nav-link {% if active == 'registrations' %}is-active{% endif %}">Registrations</a>
     <a href="{% url 'dashboard:check_in_station' %}" class="nav-link {% if active == 'checkin' %}is-active{% endif %}">Check-in station</a>
 
@@ -135,7 +131,7 @@
         </div>
         <div class="hidden text-right text-[12.5px] leading-tight text-ink-500 sm:block">
           <span class="block font-semibold text-ink-800">{{ request.user.get_username }}</span>
-          <span>{{ COHIC.date_display }}</span>
+          <span>{{ EVENT.date_display }}</span>
         </div>
       </div>
     </header>

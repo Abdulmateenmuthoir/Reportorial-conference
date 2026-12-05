@@ -12,7 +12,16 @@
       <div class="min-w-[15rem] flex-1">
         <label for="q" class="mb-1 block text-[12px] font-semibold text-ink-500">Search</label>
         <input type="search" name="q" id="q" value="{{ q }}"
-               placeholder="Reference, name, email, phone, institution or transaction ref">
+               placeholder="Reference, name, email, phone or branch">
+      </div>
+      <div>
+        <label for="category" class="mb-1 block text-[12px] font-semibold text-ink-500">Category</label>
+        <select name="category" id="category">
+          <option value="">All</option>
+          {% for value, label in category_choices %}
+          <option value="{{ value }}" {% if current.category == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
       </div>
       <div>
         <label for="status" class="mb-1 block text-[12px] font-semibold text-ink-500">Status</label>
@@ -28,7 +37,7 @@
         <select name="institution" id="institution">
           <option value="">All</option>
           {% for i in institutions %}
-          <option value="{{ i.pk }}" {% if current.institution == i.pk|stringformat:"s" %}selected{% endif %}>{{ i.name|truncatechars:40 }}</option>
+          <option value="{{ i.pk }}" {% if current.institution == i.pk|stringformat:"s" %}selected{% endif %}>{{ i.name|truncatechars:34 }}</option>
           {% endfor %}
         </select>
       </div>
@@ -38,6 +47,15 @@
           <option value="">All</option>
           {% for c in councils %}
           <option value="{{ c.pk }}" {% if current.council == c.pk|stringformat:"s" %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="central_branch" class="mb-1 block text-[12px] font-semibold text-ink-500">Central Branch</label>
+        <select name="central_branch" id="central_branch">
+          <option value="">All</option>
+          {% for b in central_branches %}
+          <option value="{{ b.pk }}" {% if current.central_branch == b.pk|stringformat:"s" %}selected{% endif %}>{{ b }}</option>
           {% endfor %}
         </select>
       </div>
@@ -63,9 +81,6 @@
   <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 bg-ink-50 px-6 py-3">
     <p class="text-[13.5px] text-ink-600"><span class="font-semibold text-ink-800">{{ total_found }}</span> matching</p>
     <div class="flex gap-2">
-      {% if counts.pending %}
-      <a href="{% url 'dashboard:verify' %}" class="btn btn-ghost">{{ counts.pending }} pending &rarr;</a>
-      {% endif %}
       {% if current.unsent == '1' and total_found %}
       <form method="post" action="{% url 'dashboard:resend_failed' %}">
         {% csrf_token %}
@@ -83,9 +98,8 @@
         <tr class="border-b border-ink-100">
           <th class="px-6 py-3">Delegate</th>
           <th class="px-6 py-3">Contact</th>
-          <th class="px-6 py-3">Institution</th>
-          <th class="px-6 py-3">Area Council</th>
-          <th class="px-6 py-3">Receipt</th>
+          <th class="px-6 py-3">Category</th>
+          <th class="px-6 py-3">Branch / Institution</th>
           <th class="px-6 py-3">Status</th>
           <th class="px-6 py-3 text-right">Action</th>
         </tr>
@@ -96,41 +110,26 @@
           <td class="px-6 py-3">
             <a href="{% url 'dashboard:registration_detail' pk=r.pk %}" class="font-medium text-accent-12 hover:text-accent-11">{{ r.full_name }}</a>
             <span class="block font-mono text-[12px] text-ink-400">{{ r.reference }}</span>
-            <span class="block text-[12.5px] text-ink-500">{{ r.get_gender_display }}</span>
+            <span class="block text-[12.5px] text-ink-500">
+              {{ r.get_gender_display }}{% if r.office %} &middot; {{ r.get_office_display }}{% endif %}
+            </span>
           </td>
           <td class="px-6 py-3 text-ink-600">
             {{ r.email }}<span class="block text-[12.5px] text-ink-400">{{ r.phone }}</span>
           </td>
-          <td class="px-6 py-3 text-ink-600">{{ r.institution_name|truncatechars:30 }}</td>
-          <td class="px-6 py-3 text-ink-600">{{ r.area_council_name|truncatechars:24 }}</td>
-          <td class="px-6 py-3">
-            {% if r.receipt %}
-              <a href="{{ r.receipt.url }}" target="_blank" rel="noopener">
-                <img src="{{ r.receipt.url }}" alt="Receipt" class="h-12 w-16 rounded-lg border border-ink-200 object-cover">
-              </a>
-            {% else %}
-              <span class="text-[12.5px] text-ink-400">None</span>
-            {% endif %}
-          </td>
+          <td class="px-6 py-3 text-ink-600">{{ r.get_category_display }}</td>
+          <td class="px-6 py-3 text-ink-600">{{ r.branch_name|truncatechars:34 }}</td>
           <td class="px-6 py-3">
             <span class="pill
-              {% if r.status == 'pending' %}pill-pending
-              {% elif r.status == 'confirmed' %}pill-confirmed
+              {% if r.status == 'confirmed' %}pill-confirmed
               {% elif r.status == 'checked_in' %}pill-checked
-              {% elif r.status == 'rejected' %}pill-rejected
               {% else %}pill-cancelled{% endif %}">{{ r.get_status_display }}</span>
             {% if not r.email_sent %}
             <span class="mt-1 block text-[11.5px] font-semibold text-amber-700">Email not sent</span>
             {% endif %}
           </td>
           <td class="px-6 py-3 text-right">
-            {% if r.status == 'pending' %}
-            <form method="post" action="{% url 'dashboard:registration_detail' pk=r.pk %}">
-              {% csrf_token %}
-              <input type="hidden" name="action" value="confirm">
-              <button type="submit" class="btn btn-go py-1.5">Confirm</button>
-            </form>
-            {% elif r.status == 'confirmed' %}
+            {% if r.status == 'confirmed' %}
             <form method="post" action="{% url 'dashboard:check_in_station' %}">
               {% csrf_token %}
               <input type="hidden" name="pk" value="{{ r.pk }}">
@@ -144,7 +143,7 @@
           </td>
         </tr>
         {% empty %}
-        <tr><td colspan="7" class="px-6 py-12 text-center text-ink-500">
+        <tr><td colspan="6" class="px-6 py-12 text-center text-ink-500">
           {% if q %}Nothing matches &ldquo;{{ q }}&rdquo;.{% else %}No registrations yet.{% endif %}
         </td></tr>
         {% endfor %}

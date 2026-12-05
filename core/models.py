@@ -28,7 +28,7 @@ class Programme(models.Model):
     year_started = models.PositiveIntegerField(null=True, blank=True)
     image = models.ImageField(upload_to='programmes/', blank=True)
     is_flagship = models.BooleanField(
-        default=False, help_text='COHIC itself, pinned to the top.'
+        default=False, help_text='Flagship conference/summit, pinned to the top.'
     )
     order = models.PositiveIntegerField(default=0)
     is_published = models.BooleanField(default=True)
@@ -55,7 +55,7 @@ class Post(models.Model):
     body = models.TextField()
     image = models.ImageField(upload_to='posts/', blank=True)
     author = models.CharField(
-        max_length=120, default='COHIC Media and Publicity Committee'
+        max_length=120, default='Reportorial Conference & Business Summit Committee'
     )
     is_editors_pick = models.BooleanField(default=False)
     published_at = models.DateTimeField(default=timezone.now)
@@ -74,12 +74,12 @@ class Post(models.Model):
 
 
 class Testimonial(models.Model):
-    """What delegates said about previous editions of COHIC."""
+    """What delegates and leaders say about the conference and Unit."""
 
     name = models.CharField(max_length=120)
     role = models.CharField(
         max_length=200, blank=True,
-        help_text='e.g. "Delegate, The Polytechnic of Ibadan · COHIC 2025"',
+        help_text='e.g. "Amir, The Polytechnic of Ibadan · UaRC Delegate"',
     )
     quote = models.TextField()
     image = models.ImageField(upload_to='testimonials/', blank=True)
@@ -154,9 +154,9 @@ class FAQ(models.Model):
 class ScheduleItem(models.Model):
     """One item on the running order.
 
-    The camp runs over four days, so every item carries the day it belongs to
-    and the schedule page groups by it. Day numbers and their dates live in
-    settings.CAMP_DAYS, which is the single place to change them.
+    The conference runs over three days, so every item carries the day it
+    belongs to and the schedule page groups by it. Day numbers and their dates
+    live in settings.CAMP_DAYS, which is the single place to change them.
     """
 
     DAY_CHOICES = [(number, f'{label}: {date}')
@@ -195,7 +195,7 @@ class ScheduleItem(models.Model):
 class GalleryAlbum(models.Model):
     """A grouping for gallery photographs, usually one per edition."""
 
-    name = models.CharField(max_length=160, help_text='e.g. "COHIC 2025"')
+    name = models.CharField(max_length=160, help_text='e.g. "UaRC 2026"')
     slug = models.SlugField(max_length=180, unique=True, blank=True)
     description = models.CharField(max_length=300, blank=True)
     year = models.PositiveIntegerField(null=True, blank=True)
@@ -253,7 +253,7 @@ class GalleryImage(models.Model):
 
     @property
     def alt(self):
-        return self.caption or (self.album.name if self.album else 'COHIC photograph')
+        return self.caption or (self.album.name if self.album else 'MSSN Oyo State Area Unit photograph')
 
 
 class Subscriber(models.Model):

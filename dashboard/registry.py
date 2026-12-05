@@ -1,28 +1,16 @@
-"""Which content models the dashboard can edit, and how each one is listed.
-
-Everything the organising team adds during the run-up to the convention is
-declared here. One entry gives you a list page, a create form, an edit form and
-a delete confirmation, so adding a new model later is a few lines rather than a
-new set of views and templates.
-
-Two keys are optional: `thumb` names an image field to preview in the list, and
-`extra_action` adds a second button beside "Add ..." for anything the generic
-form cannot do (the gallery's multi-file upload, for instance).
-"""
+"""Which content models the dashboard can edit, and how each one is listed."""
 
 from core.models import (
     FAQ,
-    ContactMessage,
     GalleryAlbum,
     GalleryImage,
     Post,
     Programme,
     ScheduleItem,
     Speaker,
-    Subscriber,
     Testimonial,
 )
-from registration.models import AreaCouncil, EventSession, Institution
+from registration.models import AreaCouncil, CentralBranch, Institution
 
 CONTENT = {
     'speakers': {
@@ -40,9 +28,9 @@ CONTENT = {
     },
     'schedule': {
         'model': ScheduleItem,
-        'label': 'Camp schedule',
+        'label': 'Conference schedule',
         'singular': 'schedule item',
-        'help': 'The running order for each of the four days, shown on '
+        'help': 'The running order for each of the three days, shown on '
                 '/schedule/. Set the day, then the position within it.',
         'fields': ['day', 'time_label', 'title', 'description', 'venue', 'order'],
         'columns': [('day', 'Day'), ('time_label', 'Time'), ('title', 'Item'),
@@ -54,9 +42,8 @@ CONTENT = {
         'model': Institution,
         'label': 'Institutions',
         'singular': 'institution',
-        'help': 'The dropdown on the registration form. Keep exactly one row '
-                'ticked as "Other"; that is the one that asks a delegate to '
-                'type their own.',
+        'help': 'Shown on the registration form when a delegate picks Higher '
+                'Institution. Keep exactly one row ticked as "Other".',
         'fields': ['name', 'short_name', 'order', 'is_other', 'is_active'],
         'columns': [('name', 'Institution'), ('short_name', 'Short name'),
                     ('order', 'Order')],
@@ -67,10 +54,21 @@ CONTENT = {
         'model': AreaCouncil,
         'label': 'Area Councils',
         'singular': 'Area Council',
-        'help': 'The second dropdown on the registration form. Enter the bare '
+        'help': 'Shown when a delegate picks Area Council. Enter the bare '
                 'name ("Eleyele"); the words "Area Council" are added for you.',
         'fields': ['name', 'order', 'is_other', 'is_active'],
         'columns': [('__str__', 'Area Council'), ('order', 'Order')],
+        'search': ['name'],
+        'published_field': 'is_active',
+    },
+    'central-branches': {
+        'model': CentralBranch,
+        'label': 'Central Branches',
+        'singular': 'Central Branch',
+        'help': 'Shown when a delegate picks Central Branch. Enter the bare '
+                'name ("Saki"); the words "Central Branch" are added for you.',
+        'fields': ['name', 'order', 'is_other', 'is_active'],
+        'columns': [('__str__', 'Central Branch'), ('order', 'Order')],
         'search': ['name'],
         'published_field': 'is_active',
     },
@@ -78,7 +76,7 @@ CONTENT = {
         'model': Programme,
         'label': 'Programmes',
         'singular': 'programme',
-        'help': "The Area Unit's other programmes, shown on /programmes/.",
+        'help': "The Area Unit's programmes and Business Summit tracks, shown on /programmes/.",
         'fields': ['title', 'category', 'tagline', 'description', 'impact',
                    'year_started', 'image', 'is_flagship', 'order', 'is_published'],
         'columns': [('title', 'Title'), ('category', 'Category'), ('impact', 'Impact')],
@@ -121,13 +119,13 @@ CONTENT = {
         'columns': [('name', 'Album'), ('year', 'Year')],
         'search': ['name', 'description'],
         'published_field': 'is_published',
-        'thumb': 'cover_image',      # falls back to the album's first photo
+        'thumb': 'cover_image',
     },
     'testimonials': {
         'model': Testimonial,
         'label': 'What people say',
         'singular': 'testimonial',
-        'help': 'Voices from previous editions of COHIC, shown on the home page.',
+        'help': 'Voices from members and previous conferences, shown on the home page.',
         'fields': ['name', 'role', 'quote', 'image', 'order', 'is_published'],
         'columns': [('name', 'Name'), ('role', 'Role')],
         'search': ['name', 'role', 'quote'],
@@ -143,25 +141,6 @@ CONTENT = {
         'search': ['question', 'answer'],
         'published_field': 'is_published',
     },
-    'sessions': {
-        'model': EventSession,
-        'label': 'Capacity',
-        'singular': 'session',
-        'help': 'Capacity here is what the registration form enforces. It '
-                'counts pending delegates too, since they have already paid. '
-                'Lowering it below the number already booked cancels nobody.',
-        'fields': ['name', 'slug', 'description', 'starts_at_label', 'venue',
-                   'capacity', 'is_open', 'order'],
-        'columns': [('name', 'Session'), ('capacity', 'Capacity'), ('venue', 'Venue')],
-        'search': ['name', 'venue'],
-        'published_field': None,
-    },
-}
-
-# Read-only collections: things the public submits, which staff review.
-INBOX = {
-    'messages': {'model': ContactMessage, 'label': 'Contact messages'},
-    'subscribers': {'model': Subscriber, 'label': 'Newsletter subscribers'},
 }
 
 

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Gallery | {{ COHIC.short_name }}{% endblock %}
-{% block description %}Photographs from previous editions of the {{ COHIC.name }} and the programmes of the {{ COHIC.organiser_full }}.{% endblock %}
+{% block title %}Gallery | {{ EVENT.short_name }}{% endblock %}
+{% block description %}Photographs from the {{ EVENT.name }} and the programmes of the {{ EVENT.organiser_full }}.{% endblock %}
 {% block splash %}{% endblock %}
 
 {% block content %}
@@ -12,8 +12,8 @@
     </h1>
     <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-600">
       {% if active_album and active_album.description %}{{ active_album.description }}
-      {% else %}Photographs from previous editions of the convention and from the
-      programmes the {{ COHIC.organiser_unit }} runs through the year.{% endif %}
+      {% else %}Photographs from previous gatherings and from the
+      programmes the {{ EVENT.organiser_unit }} runs through the year.{% endif %}
     </p>
 
     {% if albums %}
@@ -92,10 +92,9 @@
   <div class="mx-auto max-w-container px-6 py-16 text-center">
     <h2 class="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">Be in this year's photographs</h2>
     <p class="mx-auto mt-4 max-w-xl text-[15.5px] leading-relaxed text-accent-5">
-      {{ COHIC.date_display }} &middot; {{ COHIC.venue }}. {{ COHIC.fee_display }} per
-      delegate, and places are limited.
+      {{ EVENT.date_display }} &middot; {{ EVENT.venue }}. Attendance is free for all delegates.
     </p>
-    <a href="{% url 'registration:register' %}" class="mt-8 inline-block rounded-xl bg-white px-7 py-3.5 text-[15px] font-semibold text-accent-12 transition hover:bg-accent-3">Register now</a>
+    <a href="{% url 'registration:register' %}" class="mt-8 inline-block rounded-xl bg-white px-7 py-3.5 text-[15px] font-semibold text-accent-12 transition hover:bg-accent-3">Register free now</a>
   </div>
 </section>
 
@@ -143,7 +142,7 @@
       index = (i + tiles.length) % tiles.length;
       var tile = tiles[index];
       img.src = tile.dataset.src;
-      img.alt = tile.dataset.caption || 'COHIC photograph';
+      img.alt = tile.dataset.caption || 'MSSN Oyo photograph';
       caption.textContent = tile.dataset.caption || '';
 
       var bits = [];

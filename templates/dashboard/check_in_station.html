@@ -4,7 +4,7 @@
 
 {% block content %}
 
-<div class="grid gap-3 sm:grid-cols-4">
+<div class="grid gap-3 sm:grid-cols-3">
   <div class="card p-5">
     <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-ink-400">Present</p>
     <p class="mt-1 font-display text-4xl font-semibold text-accent-12">{{ counts.checked_in }}</p>
@@ -15,27 +15,10 @@
     <p class="mt-1 text-[12.5px] text-ink-500">confirmed delegates</p>
   </div>
   <div class="card p-5">
-    <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-ink-400">Still pending</p>
-    <p class="mt-1 font-display text-4xl font-semibold {% if counts.pending %}text-amber-700{% else %}text-ink-700{% endif %}">{{ counts.pending }}</p>
-    <p class="mt-1 text-[12.5px] text-ink-500">
-      {% if counts.pending %}<a href="{% url 'dashboard:verify' %}" class="font-semibold text-accent-11 hover:underline">not admissible &rarr;</a>{% else %}none{% endif %}
-    </p>
-  </div>
-  <div class="card p-5">
-    <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-ink-400">Registered</p>
-    <p class="mt-1 font-display text-4xl font-semibold text-ink-700">{{ counts.total }}</p>
+    <p class="text-[11px] font-semibold uppercase tracking-[.1em] text-ink-400">Yet to arrive</p>
+    <p class="mt-1 font-display text-4xl font-semibold text-ink-700">{{ remaining }}</p>
   </div>
 </div>
-
-{% if counts.pending %}
-<div class="card mt-6 border-amber-300 bg-amber-50 p-5">
-  <p class="text-[13.5px] leading-relaxed text-amber-900">
-    <span class="font-semibold">{{ counts.pending }} delegate{{ counts.pending|pluralize }} still unverified.</span>
-    A pending ticket does not admit anyone. If one is scanned, this station will
-    refuse it and send the delegate to the registration desk to settle payment first.
-  </p>
-</div>
-{% endif %}
 
 <!-- Scan a ticket without leaving this page -->
 <div class="card mt-6 overflow-hidden">
@@ -82,8 +65,7 @@
           <p class="font-medium text-accent-12">
             {{ r.full_name }}
             <span class="ml-2 pill
-              {% if r.status == 'pending' %}pill-pending
-              {% elif r.status == 'confirmed' %}pill-confirmed
+              {% if r.status == 'confirmed' %}pill-confirmed
               {% elif r.status == 'checked_in' %}pill-checked
               {% else %}pill-cancelled{% endif %}">
               {% if r.status == 'checked_in' %}in at {{ r.checked_in_at|date:"H:i" }}{% else %}{{ r.get_status_display }}{% endif %}
@@ -92,7 +74,8 @@
           <p class="text-[13px] text-ink-500">
             <span class="font-mono">{{ r.reference }}</span>
             &middot; {{ r.get_gender_display }}
-            &middot; {{ r.institution_name|truncatechars:34 }}
+            &middot; {{ r.get_category_display }}
+            &middot; {{ r.branch_name|truncatechars:34 }}
           </p>
           {% if r.medical_notes %}
           <p class="mt-1 text-[12.5px] font-medium text-amber-700">Medical: {{ r.medical_notes }}</p>
@@ -106,12 +89,6 @@
             <input type="hidden" name="pk" value="{{ r.pk }}">
             <button type="submit" class="btn btn-go px-6">Check in</button>
           </form>
-          {% elif r.status == 'pending' %}
-          <form method="post" action="{% url 'dashboard:registration_detail' pk=r.pk %}">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="confirm">
-            <button type="submit" class="btn btn-primary px-4">Verify &amp; confirm</button>
-          </form>
           {% endif %}
         </div>
       </div>
@@ -124,25 +101,7 @@
   {% endif %}
 </div>
 
-<div class="mt-6 grid gap-6 lg:grid-cols-2">
-  <div class="card p-6">
-    <h2 class="mb-4 font-display text-lg font-semibold text-accent-12">Arrivals</h2>
-    <div class="space-y-4">
-      {% for s in sessions %}
-      <div>
-        <div class="mb-1.5 flex justify-between text-[13.5px]">
-          <span class="font-medium text-ink-800">{{ s.name }}</span>
-          <span class="text-ink-500"><span class="font-semibold text-accent-12">{{ s.present }}</span> of {{ s.verified_count }} confirmed</span>
-        </div>
-        <div class="h-2 overflow-hidden rounded-full bg-ink-100">
-          <div class="h-full rounded-full bg-accent-9"
-               style="width: {% if s.verified_count %}{% widthratio s.present s.verified_count 100 %}{% else %}0{% endif %}%"></div>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-
+<div class="mt-6">
   <div class="card p-6">
     <h2 class="mb-4 font-display text-lg font-semibold text-accent-12">Just arrived</h2>
     <ul class="divide-y divide-ink-100">
@@ -150,7 +109,7 @@
       <li class="flex items-center justify-between gap-3 py-2.5 text-[14px]">
         <span class="min-w-0">
           <span class="block font-medium text-ink-800">{{ r.full_name }}</span>
-          <span class="block text-[12.5px] text-ink-400">{{ r.institution_name|truncatechars:30 }}</span>
+          <span class="block text-[12.5px] text-ink-400">{{ r.branch_name|truncatechars:34 }}</span>
         </span>
         <span class="shrink-0 text-[13px] text-ink-400">{{ r.checked_in_at|date:"H:i" }}</span>
       </li>
@@ -175,10 +134,9 @@
   var uidInput = document.getElementById('scan-uid');
   if (!startBtn) return;
 
-  // The QR encodes the ticket URL; we only need the uuid at the end of it.
   var UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
   var scanner = null;
-  var handled = false;          // one submit per scan session
+  var handled = false;
 
   function fail(msg) {
     panel.classList.remove('hidden');
@@ -212,13 +170,13 @@
       function (text) {
         if (handled) return;
         var m = String(text).match(UUID);
-        if (!m) { note.textContent = 'That is not a COHIC ticket.'; return; }
+        if (!m) { note.textContent = 'That is not a valid UaRC ticket.'; return; }
         handled = true;
         note.textContent = 'Ticket read. Checking in…';
         uidInput.value = m[0];
         scanner.stop().catch(function () {}).then(function () { form.submit(); });
       },
-      function () { /* per-frame misses are normal; ignore */ }
+      function () {}
     ).then(function () {
       note.textContent = 'Hold the QR steady inside the box.';
     }).catch(function () {

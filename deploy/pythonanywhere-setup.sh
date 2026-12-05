@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # First-time setup on PythonAnywhere, run in a Bash console there.
 #
-#   git clone https://github.com/Abdulmateenmuthoir/Cohic.git ~/Cohic
-#   bash ~/Cohic/deploy/pythonanywhere-setup.sh
+#   git clone https://github.com/Abdulmateenmuthoir/Reportorial-conference.git ~/Reportorial-conference
+#   bash ~/Reportorial-conference/deploy/pythonanywhere-setup.sh
 #
-# It clones nothing itself and touches nothing outside ~/Cohic and the
-# virtualenv, so it is safe to re-run after a `git pull`.
+# It clones nothing itself and touches nothing outside ~/Reportorial-conference
+# and the virtualenv, so it is safe to re-run after a `git pull`.
 set -euo pipefail
 
-PROJECT_DIR="${PROJECT_DIR:-$HOME/Cohic}"
-VENV_NAME="${VENV_NAME:-cohic}"
+PROJECT_DIR="${PROJECT_DIR:-$HOME/Reportorial-conference}"
+VENV_NAME="${VENV_NAME:-reportorial}"
 
 cd "$PROJECT_DIR"
 
@@ -46,7 +46,7 @@ SECRET_KEY=$SECRET
 ALLOWED_HOSTS=$HOST
 CSRF_TRUSTED_ORIGINS=https://$HOST
 SITE_URL=https://$HOST
-CONTACT_EMAIL=cohic2026@gmail.com
+CONTACT_EMAIL=info@mssnoyo.org
 
 # Ticket mail goes over Brevo's HTTPS API, because free PythonAnywhere accounts
 # block outbound SMTP. Paste the key from Brevo > SMTP & API > API keys, then
@@ -64,7 +64,7 @@ echo "==> migrate"
 echo "==> collectstatic"
 "$VENV_DIR/bin/python" manage.py collectstatic --noinput --clear
 
-echo "==> seed (institutions, Area Councils, schedule, FAQs)"
+echo "==> seed (institutions, Area Councils, Central Branches, schedule, speakers, FAQs)"
 "$VENV_DIR/bin/python" manage.py seed
 
 cat <<'DONE'
@@ -72,8 +72,8 @@ cat <<'DONE'
 Done. Remaining steps are in the PythonAnywhere Web tab and cannot be scripted:
 
   1. Add a new web app -> Manual configuration -> the same Python version.
-  2. Source code:  /home/<username>/Cohic
-     Virtualenv:   /home/<username>/.virtualenvs/cohic
+  2. Source code:  /home/<username>/Reportorial-conference
+     Virtualenv:   /home/<username>/.virtualenvs/reportorial
   3. Open the "WSGI configuration file" link and replace its contents with
      deploy/pythonanywhere_wsgi.py from this repo. Paste it as is; it works
      out its own paths.

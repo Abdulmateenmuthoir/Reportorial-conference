@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Donate | {{ COHIC.organiser_unit }}{% endblock %}
+{% block title %}Donate &amp; Sponsor | {{ EVENT.organiser_unit }}{% endblock %}
 {% block splash %}{% endblock %}
 
 {% block content %}
@@ -7,24 +7,23 @@
   <div class="mx-auto max-w-container px-6 py-16 lg:py-24">
     <div class="grid gap-12 lg:grid-cols-2 lg:gap-20">
       <div>
-        <p class="text-[11px] font-semibold uppercase tracking-[.14em] text-accent-8">Donate</p>
+        <p class="text-[11px] font-semibold uppercase tracking-[.14em] text-accent-8">Donate &amp; Sponsor</p>
         <h1 class="mt-3 font-display text-4xl font-semibold leading-tight tracking-tight text-white lg:text-5xl">
-          Give, and send a student to camp.
+          Support the Conference &amp; Business Summit.
         </h1>
         <p class="mt-6 text-lg leading-relaxed text-accent-5">
-          The {{ COHIC.organiser_unit }} runs the convention, and its work on campuses
-          across Oyo State, on what members and well-wishers give. Donations subsidise
-          delegate places for students who cannot raise the fee, feed the camp, and
-          fund the Unit's programmes through the year.
+          Attendance at {{ EVENT.short_name }} is completely free for all delegates
+          from Higher Institutions, Area Councils, and Central Branches. The
+          Conference Committee relies on donations, Adopt-a-Meal support, and
+          sponsorships from patrons, elders, alumni and Muslim-owned businesses.
         </p>
 
         <div class="mt-8 rounded-2xl border border-accent-11 bg-accent-12 p-6">
           <p class="text-[13.5px] leading-relaxed text-accent-5">
-            <span class="font-semibold text-white">A donation is not a delegate fee.</span>
-            If you are registering for the convention, use the
+            <span class="font-semibold text-white">Attending as a delegate?</span>
+            Delegate registration is free &mdash; use the
             <a href="{% url 'registration:register' %}" class="underline underline-offset-4 hover:text-white">registration page</a>
-            instead; it collects the {{ COHIC.fee_display }} fee with your receipt
-            so we can verify it against your name.
+            to get your instant QR ticket.
           </p>
         </div>
 
@@ -32,26 +31,26 @@
           <li class="flex gap-4">
             <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-11 text-[13px] font-bold text-white">1</span>
             <div>
-              <p class="font-semibold text-white">Transfer to the account</p>
-              <p class="mt-1 text-[14.5px] leading-relaxed text-accent-6">Use the details on this page from any Nigerian bank app or USSD.</p>
+              <p class="font-semibold text-white">Transfer to the Unit account</p>
+              <p class="mt-1 text-[14.5px] leading-relaxed text-accent-6">Use the Jaiz Bank details on this page from any Nigerian bank app or USSD.</p>
             </div>
           </li>
           <li class="flex gap-4">
             <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-11 text-[13px] font-bold text-white">2</span>
             <div>
-              <p class="font-semibold text-white">Write &ldquo;Donation&rdquo; and your name as the narration</p>
+              <p class="font-semibold text-white">Include your name or package in the narration</p>
               <p class="mt-1 text-[14.5px] leading-relaxed text-accent-6">
-                So the Unit can tell a gift from a delegate fee, and acknowledge yours properly.
+                For example: &ldquo;UaRC Donation&rdquo;, &ldquo;Adopt-a-Meal&rdquo;, or &ldquo;Exhibition Stand&rdquo;.
               </p>
             </div>
           </li>
           <li class="flex gap-4">
             <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-11 text-[13px] font-bold text-white">3</span>
             <div>
-              <p class="font-semibold text-white">Send us the receipt</p>
+              <p class="font-semibold text-white">Send us the receipt or advert artwork</p>
               <p class="mt-1 text-[14.5px] leading-relaxed text-accent-6">
-                Email <a href="mailto:{{ COHIC.email }}" class="underline underline-offset-4 hover:text-white">{{ COHIC.email }}</a>
-                and we will send a confirmation.
+                Email <a href="mailto:{{ EVENT.email }}" class="underline underline-offset-4 hover:text-white">{{ EVENT.email }}</a>
+                so the Committee can acknowledge and fulfil your sponsorship package.
               </p>
             </div>
           </li>
@@ -84,22 +83,38 @@
 
           <div class="mt-8 border-t border-ink-100 pt-6">
             <p class="text-[13px] leading-relaxed text-ink-500">
-              For corporate sponsorship, partnership or a pledge towards a specific
-              programme, please write to
-              <a href="mailto:{{ COHIC.email }}" class="font-medium text-accent-11 underline underline-offset-4">{{ COHIC.email }}</a>.
+              For pledges, sponsorship or exhibition bookings, write to
+              <a href="mailto:{{ EVENT.email }}" class="font-medium text-accent-11 underline underline-offset-4">{{ EVENT.email }}</a>.
             </p>
           </div>
         </div>
-
-        <div class="mt-5 rounded-2xl border border-accent-11 p-6">
-          <p class="text-[13.5px] leading-relaxed text-accent-5">
-            <span class="font-semibold text-white">Where your gift goes.</span>
-            Subsidised delegate places, camp feeding and welfare, and the Unit's
-            programmes on campuses through the year.
-          </p>
-          <a href="{% url 'core:programmes' %}" class="mt-3 inline-block text-[13.5px] font-semibold text-white underline underline-offset-4">See the programmes &rarr;</a>
-        </div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sponsorship Opportunities -->
+<section class="bg-white">
+  <div class="mx-auto max-w-container px-6 py-16 lg:py-20">
+    <div class="mb-12 max-w-2xl">
+      <p class="eyebrow">Sponsorship Opportunities</p>
+      <h2 class="mt-3 font-display text-3xl font-semibold tracking-tight text-accent-12 sm:text-4xl">
+        Partner with the 2026 Conference &amp; Business Summit
+      </h2>
+      <p class="mt-3 text-[15.5px] leading-relaxed text-ink-600">
+        The Unit welcomes support from individuals and organisations whose activities are consistent with Islamic values.
+      </p>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {% for pkg in SPONSORSHIPS %}
+      <div class="flex flex-col rounded-2xl border border-ink-100 bg-accent-1 p-7">
+        <p class="text-[11px] font-semibold uppercase tracking-[.12em] text-accent-11">Package</p>
+        <h3 class="mt-2 font-display text-xl font-semibold text-accent-12">{{ pkg.name }}</h3>
+        <p class="mt-3 font-display text-2xl font-semibold text-accent-9">{{ pkg.amount }}</p>
+        <p class="mt-3 flex-1 text-[14.5px] leading-relaxed text-ink-600">{{ pkg.benefit }}</p>
+      </div>
+      {% endfor %}
     </div>
   </div>
 </section>

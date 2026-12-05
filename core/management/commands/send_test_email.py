@@ -62,7 +62,7 @@ class Command(BaseCommand):
         try:
             connection = get_connection(fail_silently=False)
             message = EmailMultiAlternatives(
-                subject=f'Test from the {settings.COHIC["short_name"]} site',
+                subject=f'Test from the {settings.EVENT["short_name"]} site',
                 body=(
                     'If you are reading this in a real inbox, outgoing mail works '
                     'and ticket confirmations will be delivered.\n\n'

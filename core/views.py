@@ -2,12 +2,12 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.core.paginator import Paginator
-from django.db.models import Q, Sum
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from registration.forms import ContactForm, SubscriberForm
-from registration.models import EventSession, Institution
+from registration.models import AreaCouncil, CentralBranch, EventSession, Institution
 
 from .models import (
     FAQ,
@@ -40,16 +40,20 @@ def grouped_schedule():
 
 
 def home(request):
-    capacity = EventSession.objects.aggregate(total=Sum('capacity'))['total']
     context = {
         'programmes': Programme.objects.filter(is_published=True)[:6],
         'posts': Post.objects.filter(is_published=True)[:3],
         'testimonials': Testimonial.objects.filter(is_published=True),
         'speakers': Speaker.objects.filter(is_published=True)[:8],
         'faqs': FAQ.objects.filter(is_published=True),
-        'total_capacity': capacity,
         'speakers_count': Speaker.objects.filter(is_published=True).count(),
         'institutions_count': Institution.objects.filter(
+            is_active=True, is_other=False
+        ).count(),
+        'councils_count': AreaCouncil.objects.filter(
+            is_active=True, is_other=False
+        ).count(),
+        'branches_count': CentralBranch.objects.filter(
             is_active=True, is_other=False
         ).count(),
     }
@@ -62,6 +66,12 @@ def about(request):
         'institutions_count': Institution.objects.filter(
             is_active=True, is_other=False
         ).count(),
+        'councils_count': AreaCouncil.objects.filter(
+            is_active=True, is_other=False
+        ).count(),
+        'branches_count': CentralBranch.objects.filter(
+            is_active=True, is_other=False
+        ).count(),
     })
 
 
@@ -70,6 +80,8 @@ def unit(request):
     return render(request, 'core/unit.html', {
         'programmes': Programme.objects.filter(is_published=True),
         'institutions': Institution.objects.filter(is_active=True, is_other=False),
+        'councils': AreaCouncil.objects.filter(is_active=True, is_other=False),
+        'central_branches': CentralBranch.objects.filter(is_active=True, is_other=False),
     })
 
 
@@ -162,7 +174,7 @@ def contact(request):
                         f'{form.cleaned_data["message"]}'
                     ),
                     from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[settings.COHIC['email']],
+                    recipient_list=[settings.EVENT['email']],
                     fail_silently=True,
                 )
             except Exception:

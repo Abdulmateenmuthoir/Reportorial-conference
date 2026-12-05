@@ -26,7 +26,7 @@ CREAM = (251, 254, 252)
 
 
 def logo():
-    """A plain green roundel with COHIC across it. Unmistakably a placeholder."""
+    """A plain green roundel with UaRC across it. Unmistakably a placeholder."""
     size = 480
     img = Image.new('RGBA', (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -34,7 +34,7 @@ def logo():
     d.ellipse([34, 34, size - 34, size - 34], outline=GREEN_9, width=8)
 
     # Default bitmap font only, so this has no font-file dependency.
-    for text, y, scale in (('COHIC', 196, 6), ('MSSN OYO', 268, 3)):
+    for text, y, scale in (('UaRC', 196, 6), ('MSSN OYO', 268, 3)):
         layer = Image.new('RGBA', (200, 30), (0, 0, 0, 0))
         ImageDraw.Draw(layer).text((0, 0), text, fill=CREAM)
         bbox = layer.getbbox()

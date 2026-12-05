@@ -10,9 +10,6 @@ urlpatterns = [
 
     path('', views.overview, name='overview'),
 
-    path('verify/', views.verification_queue, name='verify'),
-    path('verify/confirm-selected/', views.bulk_confirm, name='bulk_confirm'),
-
     path('registrations/', views.registrations, name='registrations'),
     path('registrations/<int:pk>/', views.registration_detail, name='registration_detail'),
     path('registrations/resend-failed/', views.resend_failed, name='resend_failed'),

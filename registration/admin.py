@@ -2,12 +2,14 @@ from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
 
-from .models import AreaCouncil, EventSession, Institution, Registration
-from .services import (
-    generate_qr_code,
-    send_confirmation_email,
-    send_pending_email,
+from .models import (
+    AreaCouncil,
+    CentralBranch,
+    EventSession,
+    Institution,
+    Registration,
 )
+from .services import generate_qr_code, send_confirmation_email
 
 
 @admin.register(Institution)
@@ -26,12 +28,17 @@ class AreaCouncilAdmin(admin.ModelAdmin):
     search_fields = ('name',)
 
 
+@admin.register(CentralBranch)
+class CentralBranchAdmin(admin.ModelAdmin):
+    list_display = ('__str__', 'order', 'is_other', 'is_active')
+    list_editable = ('order', 'is_active')
+    list_filter = ('is_active', 'is_other')
+    search_fields = ('name',)
+
+
 @admin.register(EventSession)
 class EventSessionAdmin(admin.ModelAdmin):
-    list_display = (
-        'name', 'starts_at_label', 'capacity', 'confirmed_count',
-        'seats_left', 'is_open',
-    )
+    list_display = ('name', 'starts_at_label', 'confirmed_count', 'is_open')
     list_editable = ('is_open',)
     prepopulated_fields = {'slug': ('name',)}
 
@@ -39,21 +46,28 @@ class EventSessionAdmin(admin.ModelAdmin):
 @admin.register(Registration)
 class RegistrationAdmin(admin.ModelAdmin):
     list_display = (
-        'reference', 'full_name', 'institution', 'area_council',
-        'status', 'email_sent', 'confirmation_sent', 'created_at',
+        'reference', 'full_name', 'category', 'branch_display',
+        'status', 'email_sent', 'created_at',
     )
-    list_filter = ('status', 'gender', 'institution', 'area_council', 'session')
+    list_filter = (
+        'status', 'category', 'gender', 'office',
+        'institution', 'area_council', 'central_branch', 'session',
+    )
     search_fields = (
         'reference', 'full_name', 'email', 'phone',
-        'institution__name', 'institution_other', 'payment_reference',
+        'institution__name', 'institution_other',
+        'area_council__name', 'area_council_other',
+        'central_branch__name', 'central_branch_other',
     )
     readonly_fields = (
-        'reference', 'ticket_uid', 'created_at', 'checked_in_at',
-        'verified_at', 'verified_by', 'ticket_link', 'receipt_preview',
+        'reference', 'ticket_uid', 'created_at', 'checked_in_at', 'ticket_link',
     )
     date_hierarchy = 'created_at'
-    actions = ('verify_payment', 'resend_pending', 'resend_confirmation',
-               'regenerate_qr', 'mark_checked_in')
+    actions = ('resend_confirmation', 'regenerate_qr', 'mark_checked_in')
+
+    @admin.display(description='Branch / Institution')
+    def branch_display(self, obj):
+        return obj.branch_name
 
     @admin.display(description='Ticket')
     def ticket_link(self, obj):
@@ -62,33 +76,7 @@ class RegistrationAdmin(admin.ModelAdmin):
         url = reverse('registration:ticket', args=[obj.ticket_uid])
         return format_html('<a href="{}" target="_blank">Open ticket</a>', url)
 
-    @admin.display(description='Receipt')
-    def receipt_preview(self, obj):
-        if not obj.receipt:
-            return 'No receipt uploaded'
-        return format_html(
-            '<a href="{}" target="_blank">'
-            '<img src="{}" style="max-height:320px;border:1px solid #ddd"></a>',
-            obj.receipt.url, obj.receipt.url,
-        )
-
-    @admin.action(description='Verify payment and send confirmed ticket')
-    def verify_payment(self, request, queryset):
-        sent = 0
-        for r in queryset.exclude(status__in=['confirmed', 'checked_in']):
-            r.verify(user=request.user)
-            if not r.qr_code:
-                generate_qr_code(r)
-            if send_confirmation_email(r):
-                sent += 1
-        self.message_user(request, f'{sent} confirmation email(s) sent.')
-
-    @admin.action(description='Resend "registration received" email')
-    def resend_pending(self, request, queryset):
-        sent = sum(1 for r in queryset if send_pending_email(r))
-        self.message_user(request, f'{sent} of {queryset.count()} email(s) sent.')
-
-    @admin.action(description='Resend confirmed ticket email')
+    @admin.action(description='Resend ticket email')
     def resend_confirmation(self, request, queryset):
         sent = sum(1 for r in queryset if send_confirmation_email(r))
         self.message_user(request, f'{sent} of {queryset.count()} email(s) sent.')

@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import RegistrationForm
 from .models import EventSession, Registration
-from .services import generate_qr_code, send_pending_email
+from .services import generate_qr_code, send_confirmation_email
 
 staff_required = user_passes_test(
     lambda u: u.is_active and u.is_staff,
@@ -14,7 +14,7 @@ staff_required = user_passes_test(
 
 
 def register(request):
-    form = RegistrationForm(request.POST or None, request.FILES or None)
+    form = RegistrationForm(request.POST or None)
 
     if request.method == 'POST' and form.is_valid():
         registration = form.save()
@@ -23,21 +23,21 @@ def register(request):
         except Exception:
             messages.warning(
                 request,
-                'Your registration was received, but we could not generate the '
+                'Your registration was confirmed, but we could not generate the '
                 'QR code. Please contact us with your reference number.',
             )
 
-        if send_pending_email(registration):
+        if send_confirmation_email(registration):
             messages.success(
                 request,
-                f'Registration received. We have emailed {registration.email} '
-                f'with your provisional ticket.',
+                f'Registration confirmed. We have emailed your QR ticket to '
+                f'{registration.email}.',
             )
         else:
             messages.warning(
                 request,
-                'Registration received, but the email could not be sent. '
-                'Save this page. It is your ticket.',
+                'Registration confirmed, but the email could not be sent. '
+                'Save or print this page. It is your ticket.',
             )
         return redirect('registration:ticket', ticket_uid=registration.ticket_uid)
 
@@ -52,31 +52,26 @@ def register(request):
 
 def ticket(request, ticket_uid):
     registration = get_object_or_404(
-        Registration.objects.select_related('institution', 'area_council', 'session'),
+        Registration.objects.select_related(
+            'institution', 'area_council', 'central_branch', 'session'
+        ),
         ticket_uid=ticket_uid,
     )
     return render(request, 'registration/ticket.html', {'registration': registration})
 
 
 def dashboard(request):
-    """Superseded by the organiser dashboard at /dashboard/.
-
-    Kept as a redirect so any link already handed to the team still lands
-    somewhere useful.
-    """
+    """Superseded by the organiser dashboard at /dashboard/."""
     return redirect('dashboard:overview')
 
 
 @staff_required
 def check_in(request, ticket_uid):
-    """Scanning a ticket QR lands here and admits the delegate.
-
-    A pending ticket is deliberately not admitted. The whole point of the
-    verification step is that an unverified receipt does not get someone into
-    the camp; the gate team is told to send them to the registration desk.
-    """
+    """Scanning a ticket QR lands here and admits the delegate."""
     registration = get_object_or_404(
-        Registration.objects.select_related('institution', 'area_council', 'session'),
+        Registration.objects.select_related(
+            'institution', 'area_council', 'central_branch', 'session'
+        ),
         ticket_uid=ticket_uid,
     )
 

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Register | {{ COHIC.short_name }}{% endblock %}
+{% block title %}Register | {{ EVENT.short_name }}{% endblock %}
 {% block splash %}{% endblock %}
 
 {% block content %}
@@ -11,10 +11,10 @@
         Register as a delegate
       </h1>
       <p class="mt-5 text-lg leading-relaxed text-ink-600">
-        The delegate fee is <span class="font-semibold text-accent-11">{{ COHIC.fee_display }}</span>.
-        Transfer it to the account on this page, then complete the form below and
-        upload your receipt. Your ticket is issued immediately and marked
-        <span class="font-semibold">Pending</span> until the Unit verifies your payment.
+        Attendance is <span class="font-semibold text-accent-11">free</span> across
+        Higher Institutions, Area Councils, and Central Branches. Complete the form
+        below and your confirmed QR ticket will be issued and emailed to you
+        immediately.
       </p>
     </div>
   </div>
@@ -32,7 +32,7 @@
         </div>
         {% endif %}
 
-        <form method="post" enctype="multipart/form-data" novalidate>
+        <form method="post" novalidate>
           {% csrf_token %}
 
           <!-- ── Step 1: the delegate ───────────────────────────── -->
@@ -53,47 +53,79 @@
               {{ form.phone }}
               {% for e in form.phone.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
             </div>
-            <div class="sm:col-span-2">
+            <div>
               <label for="{{ form.gender.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.gender.label }}<span class="text-accent-9"> *</span></label>
               {{ form.gender }}
               <p class="mt-1.5 text-[12.5px] text-ink-500">{{ form.gender.help_text }}</p>
               {% for e in form.gender.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
             </div>
+            <div>
+              <label for="{{ form.office.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.office.label }}</label>
+              {{ form.office }}
+              {% for e in form.office.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+            </div>
           </div>
 
-          <!-- ── Step 2: where they come from ───────────────────── -->
-          <p class="eyebrow mt-10">2 &middot; Your institution &amp; council</p>
+          <!-- ── Step 2: category & branch ──────────────────────── -->
+          <p class="eyebrow mt-10">2 &middot; Your category &amp; branch</p>
           <div class="mt-5 grid gap-5 sm:grid-cols-2">
             <div class="sm:col-span-2">
-              <label for="{{ form.institution.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.institution.label }}<span class="text-accent-9"> *</span></label>
-              {{ form.institution }}
-              {% for e in form.institution.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
-            </div>
-            {# Revealed by JS when "Other" is chosen; shown on load if it errored. #}
-            <div id="wrap-institution-other" class="sm:col-span-2 {% if not form.institution_other.errors and not form.institution_other.value %}hidden{% endif %}">
-              <label for="{{ form.institution_other.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.institution_other.label }}</label>
-              {{ form.institution_other }}
-              {% for e in form.institution_other.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+              <label for="{{ form.category.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.category.label }}<span class="text-accent-9"> *</span></label>
+              {{ form.category }}
+              <p class="mt-1.5 text-[12.5px] text-ink-500">Pick your stratum first; the branches in that category will appear below.</p>
+              {% for e in form.category.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
             </div>
 
-            <div class="sm:col-span-2">
-              <label for="{{ form.area_council.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.area_council.label }}<span class="text-accent-9"> *</span></label>
-              {{ form.area_council }}
-              {% for e in form.area_council.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
-            </div>
-            <div id="wrap-council-other" class="sm:col-span-2 {% if not form.area_council_other.errors and not form.area_council_other.value %}hidden{% endif %}">
-              <label for="{{ form.area_council_other.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.area_council_other.label }}</label>
-              {{ form.area_council_other }}
-              {% for e in form.area_council_other.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+            <!-- Higher Institution -->
+            <div id="group-higher_institution" class="sm:col-span-2 hidden space-y-5">
+              <div>
+                <label for="{{ form.institution.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.institution.label }}<span class="text-accent-9"> *</span></label>
+                {{ form.institution }}
+                {% for e in form.institution.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+              </div>
+              <div id="wrap-institution-other" class="{% if not form.institution_other.errors and not form.institution_other.value %}hidden{% endif %}">
+                <label for="{{ form.institution_other.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.institution_other.label }}<span class="text-accent-9"> *</span></label>
+                {{ form.institution_other }}
+                {% for e in form.institution_other.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+              </div>
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="{{ form.department.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.department.label }}</label>
+                  {{ form.department }}
+                </div>
+                <div>
+                  <label for="{{ form.level.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.level.label }}</label>
+                  {{ form.level }}
+                </div>
+              </div>
             </div>
 
-            <div>
-              <label for="{{ form.department.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.department.label }}</label>
-              {{ form.department }}
+            <!-- Area Council -->
+            <div id="group-area_council" class="sm:col-span-2 hidden space-y-5">
+              <div>
+                <label for="{{ form.area_council.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.area_council.label }}<span class="text-accent-9"> *</span></label>
+                {{ form.area_council }}
+                {% for e in form.area_council.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+              </div>
+              <div id="wrap-council-other" class="{% if not form.area_council_other.errors and not form.area_council_other.value %}hidden{% endif %}">
+                <label for="{{ form.area_council_other.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.area_council_other.label }}<span class="text-accent-9"> *</span></label>
+                {{ form.area_council_other }}
+                {% for e in form.area_council_other.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+              </div>
             </div>
-            <div>
-              <label for="{{ form.level.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.level.label }}</label>
-              {{ form.level }}
+
+            <!-- Central Branch -->
+            <div id="group-central_branch" class="sm:col-span-2 hidden space-y-5">
+              <div>
+                <label for="{{ form.central_branch.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.central_branch.label }}<span class="text-accent-9"> *</span></label>
+                {{ form.central_branch }}
+                {% for e in form.central_branch.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+              </div>
+              <div id="wrap-central-other" class="{% if not form.central_branch_other.errors and not form.central_branch_other.value %}hidden{% endif %}">
+                <label for="{{ form.central_branch_other.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.central_branch_other.label }}<span class="text-accent-9"> *</span></label>
+                {{ form.central_branch_other }}
+                {% for e in form.central_branch_other.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
+              </div>
             </div>
 
             {% if not form.only_session %}
@@ -107,43 +139,15 @@
             <div class="sm:col-span-2">
               <label for="{{ form.medical_notes.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.medical_notes.label }}</label>
               {{ form.medical_notes }}
-              <p class="mt-1.5 text-[12.5px] text-ink-500">It is a residential camp, so tell us anything the welfare team should know.</p>
-            </div>
-          </div>
-
-          <!-- ── Step 3: proof of payment ───────────────────────── -->
-          <p class="eyebrow mt-10">3 &middot; Proof of payment</p>
-          <div class="mt-5 rounded-2xl border border-accent-6 bg-accent-2 p-5">
-            <p class="text-[13.5px] leading-relaxed text-ink-700">
-              Transfer <span class="font-semibold text-accent-11">{{ PAYMENT.amount_display }}</span>
-              to <span class="font-semibold">{{ PAYMENT.account_number }}</span>
-              ({{ PAYMENT.account_name }}, {{ PAYMENT.bank }}), then upload the receipt below.
-              {{ PAYMENT.narration_hint }}
-            </p>
-          </div>
-
-          <div class="mt-5 grid gap-5 sm:grid-cols-2">
-            <div class="sm:col-span-2">
-              <label for="{{ form.receipt.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.receipt.label }}<span class="text-accent-9"> *</span></label>
-              {{ form.receipt }}
-              <p class="mt-1.5 text-[12.5px] text-ink-500">{{ form.receipt.help_text }}</p>
-              {% for e in form.receipt.errors %}<p class="mt-1.5 text-[13px] text-red-600">{{ e }}</p>{% endfor %}
-              <img id="receipt-preview" alt="" class="mt-4 hidden max-h-64 rounded-xl border border-ink-200">
-            </div>
-            <div class="sm:col-span-2">
-              <label for="{{ form.payment_reference.id_for_label }}" class="mb-2 block text-[13.5px] font-semibold text-ink-700">{{ form.payment_reference.label }}</label>
-              {{ form.payment_reference }}
-              <p class="mt-1.5 text-[12.5px] text-ink-500">Optional, but it makes verification much faster.</p>
+              <p class="mt-1.5 text-[12.5px] text-ink-500">It is a residential conference, so tell us anything the welfare team should know.</p>
             </div>
           </div>
 
           <button type="submit" class="mt-8 w-full rounded-xl bg-black px-6 py-4 text-[15px] font-semibold text-white transition hover:bg-accent-12">
-            Complete registration
+            Complete free registration
           </button>
           <p class="mt-4 text-center text-[13px] leading-relaxed text-ink-500">
-            You will receive your ticket by email immediately. It shows
-            <span class="font-semibold">Pending</span> until we verify your payment,
-            then a confirmed ticket is emailed to you.
+            Your confirmed QR ticket will appear on screen immediately and a copy will be emailed to you.
           </p>
         </form>
       </div>
@@ -151,93 +155,45 @@
       <!-- Sidebar -->
       <aside class="space-y-5 lg:sticky lg:top-28 lg:self-start">
         <div class="rounded-2xl border border-accent-7 bg-accent-12 p-7">
-          <p class="text-[11px] font-semibold uppercase tracking-[.12em] text-accent-8">{{ COHIC.edition }}</p>
-          <h2 class="mt-2 font-display text-2xl font-semibold italic leading-snug text-white">{{ COHIC.theme }}</h2>
+          <p class="text-[11px] font-semibold uppercase tracking-[.12em] text-accent-8">{{ EVENT.edition }}</p>
+          <h2 class="mt-2 font-display text-2xl font-semibold italic leading-snug text-white">{{ EVENT.theme }}</h2>
+          <p class="mt-2 text-[13px] font-medium text-accent-6">Business Summit: {{ EVENT.summit_title }}</p>
           <dl class="mt-6 space-y-4 border-t border-accent-11 pt-5 text-[14px]">
-            <div><dt class="text-accent-8">Dates</dt><dd class="mt-0.5 font-medium text-white">{{ COHIC.date_display_long }}</dd></div>
-            <div><dt class="text-accent-8">Arrival</dt><dd class="mt-0.5 font-medium text-white">{{ COHIC.arrival_time }}</dd></div>
-            <div><dt class="text-accent-8">Venue</dt><dd class="mt-0.5 font-medium leading-snug text-white">{{ COHIC.venue }}, {{ COHIC.venue_city }}</dd></div>
-            <div><dt class="text-accent-8">Lodging</dt><dd class="mt-0.5 font-medium text-white">On site for all {{ COHIC.duration_days }} days</dd></div>
+            <div><dt class="text-accent-8">Dates</dt><dd class="mt-0.5 font-medium text-white">{{ EVENT.date_display_long }}</dd></div>
+            <div><dt class="text-accent-8">Arrival</dt><dd class="mt-0.5 font-medium text-white">{{ EVENT.arrival_time }}</dd></div>
+            <div><dt class="text-accent-8">Departure</dt><dd class="mt-0.5 font-medium text-white">{{ EVENT.departure_time }}</dd></div>
+            <div><dt class="text-accent-8">Venue</dt><dd class="mt-0.5 font-medium leading-snug text-white">{{ EVENT.venue }}</dd></div>
+            <div><dt class="text-accent-8">Conference Fee</dt><dd class="mt-0.5 font-medium text-white">Free (Higher Institutions, Area Councils &amp; Central Branches)</dd></div>
           </dl>
         </div>
 
-        <!-- Payment details -->
         <div class="rounded-2xl border border-ink-100 bg-white p-7">
-          <p class="eyebrow">Pay the delegate fee</p>
-          <p class="mt-3 font-display text-3xl font-semibold text-accent-12">{{ PAYMENT.amount_display }}</p>
-          <p class="mt-1 text-[13px] text-ink-500">per delegate, for the four days</p>
-
-          <dl class="mt-6 space-y-5 border-t border-ink-100 pt-5">
-            <div>
-              <dt class="text-[12.5px] font-medium text-ink-400">Account Number</dt>
-              <dd class="mt-1 flex items-center gap-3">
-                <span class="font-display text-2xl font-semibold tabular-nums tracking-wide text-accent-12">{{ PAYMENT.account_number }}</span>
-                <button type="button" data-copy="{{ PAYMENT.account_number }}"
-                        class="shrink-0 rounded-lg border border-ink-200 px-3 py-1.5 text-[12.5px] font-semibold text-ink-600 transition hover:border-accent-9 hover:text-accent-11">Copy</button>
-              </dd>
-            </div>
-            <div>
-              <dt class="text-[12.5px] font-medium text-ink-400">Account Name</dt>
-              <dd class="mt-1 font-display text-[17px] font-semibold text-accent-12">{{ PAYMENT.account_name }}</dd>
-            </div>
-            <div>
-              <dt class="text-[12.5px] font-medium text-ink-400">Bank</dt>
-              <dd class="mt-1 font-display text-[17px] font-semibold text-accent-12">{{ PAYMENT.bank }}</dd>
-            </div>
-          </dl>
-
-          <p class="mt-6 rounded-xl bg-accent-2 p-4 text-[13px] leading-relaxed text-ink-600">
-            <span class="font-semibold text-accent-11">{{ PAYMENT.narration_hint }}</span>
-            Keep the receipt: you upload it on this page and it is what we verify
-            your registration against.
+          <p class="eyebrow">Delegate arrangements</p>
+          <p class="mt-3 text-[14px] leading-relaxed text-ink-600">
+            The Conference Committee is making adequate arrangements for
+            delegates&rsquo; <span class="font-semibold text-accent-12">feeding,
+            accommodation and souvenirs</span> throughout the three days.
           </p>
-        </div>
-
-        <!-- How verification works -->
-        <div class="rounded-2xl border border-ink-100 p-7">
-          <p class="eyebrow">How it works</p>
-          <ol class="mt-4 space-y-4">
+          <ol class="mt-5 space-y-3 border-t border-ink-100 pt-5 text-[13.5px] text-ink-600">
             <li class="flex gap-3">
               <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-3 text-[12px] font-bold text-accent-11">1</span>
-              <p class="text-[13.5px] leading-relaxed text-ink-600">Transfer {{ COHIC.fee_display }} to the account above.</p>
+              <span>Select your category and branch (or choose &ldquo;Other&rdquo;).</span>
             </li>
             <li class="flex gap-3">
               <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-3 text-[12px] font-bold text-accent-11">2</span>
-              <p class="text-[13.5px] leading-relaxed text-ink-600">Fill this form and upload the receipt.</p>
+              <span>Submit your details &mdash; no payment is required.</span>
             </li>
             <li class="flex gap-3">
-              <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-3 text-[12px] font-bold text-accent-11">3</span>
-              <p class="text-[13.5px] leading-relaxed text-ink-600">You get a <span class="font-semibold">Pending</span> ticket by email at once.</p>
-            </li>
-            <li class="flex gap-3">
-              <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-9 text-[12px] font-bold text-white">4</span>
-              <p class="text-[13.5px] leading-relaxed text-ink-600">We verify the payment and email your confirmed ticket. Bring it to camp.</p>
+              <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-9 text-[12px] font-bold text-white">3</span>
+              <span>Receive your confirmed QR ticket by email and present it at the gate.</span>
             </li>
           </ol>
         </div>
 
-        {% for session in sessions %}
-        <div class="rounded-2xl border border-ink-100 p-6">
-          <div class="flex items-start justify-between gap-3">
-            <h3 class="font-display text-[17px] font-semibold leading-snug text-accent-12">{{ session.name }}</h3>
-            {% if session.is_full %}
-            <span class="shrink-0 rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-semibold uppercase text-red-700">Full</span>
-            {% endif %}
-          </div>
-          <div class="mt-4 flex items-center justify-between text-[12.5px]">
-            <span class="text-ink-500">{{ session.confirmed_count }} registered</span>
-            <span class="font-semibold text-accent-11">{{ session.seats_left }} left</span>
-          </div>
-          <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-ink-100">
-            <div class="h-full rounded-full bg-accent-9" style="width: {{ session.percent_filled }}%"></div>
-          </div>
-        </div>
-        {% endfor %}
-
         <div class="rounded-2xl bg-accent-2 p-6">
           <p class="text-[13.5px] leading-relaxed text-ink-600">
             Trouble registering? Email
-            <a href="mailto:{{ COHIC.email }}" class="font-semibold text-accent-11 underline underline-offset-4">{{ COHIC.email }}</a>
+            <a href="mailto:{{ EVENT.email }}" class="font-semibold text-accent-11 underline underline-offset-4">{{ EVENT.email }}</a>
           </p>
         </div>
       </aside>
@@ -248,58 +204,62 @@
 
 {% block extra_js %}
 <script>
-  // "Other" in either dropdown reveals its own text box. The option's label is
-  // the only marker available client-side, so match on it.
+  // Category -> matching branch dropdown, and "Other" -> free-text input.
   (function () {
-    function link(selectId, wrapId) {
+    var catSelect = document.getElementById('id_category');
+    var groups = {
+      higher_institution: {
+        box: document.getElementById('group-higher_institution'),
+        selectId: 'id_institution',
+        otherWrapId: 'wrap-institution-other'
+      },
+      area_council: {
+        box: document.getElementById('group-area_council'),
+        selectId: 'id_area_council',
+        otherWrapId: 'wrap-council-other'
+      },
+      central_branch: {
+        box: document.getElementById('group-central_branch'),
+        selectId: 'id_central_branch',
+        otherWrapId: 'wrap-central-other'
+      }
+    };
+
+    function syncOther(selectId, wrapId, isGroupActive) {
       var select = document.getElementById(selectId);
       var wrap = document.getElementById(wrapId);
       if (!select || !wrap) return;
-
-      function sync() {
-        var label = select.options[select.selectedIndex]
-          ? select.options[select.selectedIndex].text : '';
-        var isOther = /other/i.test(label);
-        wrap.classList.toggle('hidden', !isOther);
-        var input = wrap.querySelector('input');
-        if (input) {
-          input.required = isOther;
-          if (isOther) input.focus();
-        }
-      }
-      select.addEventListener('change', sync);
-      sync();
+      var label = select.options[select.selectedIndex]
+        ? select.options[select.selectedIndex].text : '';
+      var isOther = isGroupActive && /other/i.test(label);
+      wrap.classList.toggle('hidden', !isOther);
+      var input = wrap.querySelector('input');
+      if (input) input.required = isOther;
     }
-    link('id_institution', 'wrap-institution-other');
-    link('id_area_council', 'wrap-council-other');
-  })();
 
-  // Show the receipt back to the delegate, so a blurry photo is caught here
-  // rather than at verification.
-  (function () {
-    var input = document.getElementById('id_receipt');
-    var preview = document.getElementById('receipt-preview');
-    if (!input || !preview) return;
-    input.addEventListener('change', function () {
-      var file = input.files && input.files[0];
-      if (!file) { preview.classList.add('hidden'); return; }
-      preview.src = URL.createObjectURL(file);
-      preview.classList.remove('hidden');
-    });
-  })();
-
-  document.querySelectorAll('[data-copy]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      navigator.clipboard.writeText(btn.dataset.copy).then(function () {
-        var original = btn.textContent;
-        btn.textContent = 'Copied';
-        btn.classList.add('border-accent-9', 'text-accent-11');
-        setTimeout(function () {
-          btn.textContent = original;
-          btn.classList.remove('border-accent-9', 'text-accent-11');
-        }, 1800);
+    function syncCategory() {
+      var chosen = catSelect ? catSelect.value : '';
+      Object.keys(groups).forEach(function (key) {
+        var cfg = groups[key];
+        var active = (chosen === key);
+        if (cfg.box) cfg.box.classList.toggle('hidden', !active);
+        var select = document.getElementById(cfg.selectId);
+        if (select) select.required = active;
+        syncOther(cfg.selectId, cfg.otherWrapId, active);
       });
+    }
+
+    if (catSelect) catSelect.addEventListener('change', syncCategory);
+    Object.keys(groups).forEach(function (key) {
+      var cfg = groups[key];
+      var select = document.getElementById(cfg.selectId);
+      if (select) {
+        select.addEventListener('change', function () {
+          syncOther(cfg.selectId, cfg.otherWrapId, catSelect && catSelect.value === key);
+        });
+      }
     });
-  });
+    syncCategory();
+  })();
 </script>
 {% endblock %}

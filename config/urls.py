@@ -1,12 +1,12 @@
-"""URL configuration for the COHIC 2026 site."""
+"""URL configuration for the UaRC 2026 site."""
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path, re_path
 from django.views.static import serve
 
-admin.site.site_header = 'COHIC 2026'
-admin.site.site_title = 'COHIC 2026'
-admin.site.index_title = 'Convention administration'
+admin.site.site_header = 'UaRC 2026'
+admin.site.site_title = 'UaRC 2026'
+admin.site.index_title = 'Conference administration'
 
 urlpatterns = [
     path('admin/', admin.site.urls),

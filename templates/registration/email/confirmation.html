@@ -15,9 +15,9 @@
                style="display:block;width:48px;height:48px;border:0;">
         </td>
         <td valign="top">
-          <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:#16a668;">{{ COHIC.organiser_unit }}</p>
-          <p style="margin:6px 0 0;font-size:21px;font-weight:600;color:#ffffff;">{{ COHIC.short_name }}</p>
-          <p style="margin:8px 0 0;font-size:13px;line-height:1.5;font-style:italic;color:#7dcca3;">{{ COHIC.theme }}</p>
+          <p style="margin:0;font-size:11px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:#16a668;">{{ EVENT.organiser_unit }}</p>
+          <p style="margin:6px 0 0;font-size:21px;font-weight:600;color:#ffffff;">{{ EVENT.short_name }}</p>
+          <p style="margin:8px 0 0;font-size:13px;line-height:1.5;font-style:italic;color:#7dcca3;">{{ EVENT.theme }}</p>
         </td>
       </tr></table>
     </td>
@@ -26,19 +26,19 @@
   <tr>
     <td style="background:#d9f3e3;padding:16px 32px;border-bottom:1px solid #c0ead2;">
       <p style="margin:0;font-size:14px;line-height:1.6;color:#04281a;">
-        <strong>Payment verified. Your place at the camp is confirmed.</strong>
-        The ticket attached to this email now admits you.
+        <strong>Your registration is confirmed.</strong>
+        The QR ticket attached to this email admits you to the conference.
       </p>
     </td>
   </tr>
 
   <tr>
     <td style="padding:32px;">
-      <p style="margin:0 0 16px;font-size:16px;color:#27272a;">Dear {{ registration.full_name }},</p>
+      <p style="margin:0 0 16px;font-size:16px;color:#27272a;">As-Salāmu Alaykum {{ registration.full_name }},</p>
       <p style="margin:0 0 24px;font-size:15px;line-height:1.65;color:#52525b;">
-        We have verified your payment of {{ PAYMENT.amount_display }}. You are
-        confirmed as a delegate at {{ COHIC.short_name }}, and we look forward to
-        welcoming you at {{ COHIC.venue }}.
+        Thank you for registering for the {{ EVENT.full_title }}, a programme of the
+        {{ EVENT.organiser_full }}. We look forward to welcoming you at
+        {{ EVENT.venue }}.
       </p>
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eefaf2;border-radius:12px;padding:20px;margin-bottom:24px;">
@@ -51,34 +51,39 @@
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:#3f3f46;">
         <tr>
           <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;color:#a1a1aa;width:38%;">Dates</td>
-          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;font-weight:600;">{{ COHIC.date_display_long }}</td>
+          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;font-weight:600;">{{ EVENT.date_display_long }}</td>
         </tr>
         <tr>
           <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;color:#a1a1aa;">Arrival</td>
-          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;font-weight:600;">{{ COHIC.arrival_time }}</td>
+          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;font-weight:600;">{{ EVENT.arrival_time }}</td>
         </tr>
         <tr>
           <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;color:#a1a1aa;">Venue</td>
-          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;font-weight:600;">{{ COHIC.venue }}, {{ COHIC.venue_city }}</td>
+          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;font-weight:600;">{{ EVENT.venue }}</td>
         </tr>
         <tr>
-          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;color:#a1a1aa;">Institution</td>
-          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;font-weight:600;">{{ registration.institution_name }}</td>
+          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;color:#a1a1aa;">Category</td>
+          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;font-weight:600;">{{ registration.get_category_display }}</td>
         </tr>
         <tr>
-          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;color:#a1a1aa;">Area Council</td>
-          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;font-weight:600;">{{ registration.area_council_name }}</td>
+          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;color:#a1a1aa;">Branch / Institution</td>
+          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;font-weight:600;">{{ registration.branch_name }}</td>
         </tr>
+        {% if registration.office %}
         <tr>
-          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;color:#a1a1aa;">Status</td>
-          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;font-weight:600;color:#00522c;">Confirmed</td>
+          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;color:#a1a1aa;">Office / Role</td>
+          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;font-weight:600;">{{ registration.get_office_display }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;color:#a1a1aa;">Fee</td>
+          <td style="padding:9px 0;border-bottom:1px solid #f4f4f5;font-weight:600;color:#00522c;">Free &middot; Confirmed</td>
         </tr>
       </table>
 
       <p style="margin:26px 0 20px;font-size:14px;line-height:1.65;color:#52525b;">
-        Your QR ticket is attached. Present it, printed or on your phone, at the
-        camp gate on arrival. Printed double-sided, the <strong>meal card</strong>
-        for the four days sits on the back, so bring it with you.
+        Your QR ticket is attached to this email. Present it, printed or on your
+        phone, at the conference gate on arrival.
       </p>
 
       <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:10px;background:#111111;">
@@ -86,18 +91,20 @@
       </td></tr></table>
 
       <p style="margin:26px 0 0;font-size:13.5px;line-height:1.65;color:#71717a;">
-        <strong style="color:#3f3f46;">What to bring.</strong> Bedding, toiletries and
-        a modest change of clothes for the four days. Delegates sleep on site.
+        <strong style="color:#3f3f46;">Important information.</strong> Feeding,
+        accommodation and souvenirs will be arranged for delegates throughout the
+        conference. Please bring your personal toiletries and modest attire for the
+        three days.
       </p>
     </td>
   </tr>
 
   <tr>
     <td style="background:#eefaf2;padding:24px 32px;border-top:1px solid #c0ead2;">
-      <p style="margin:0 0 4px;font-size:13px;font-weight:600;color:#04281a;">{{ COHIC.organiser_full }}</p>
-      <p style="margin:0 0 14px;font-size:12.5px;color:#00522c;">{{ COHIC.committee }}</p>
+      <p style="margin:0 0 4px;font-size:13px;font-weight:600;color:#04281a;">{{ EVENT.organiser_full }}</p>
+      <p style="margin:0 0 14px;font-size:12.5px;color:#00522c;">{{ EVENT.committee }}</p>
       <p style="margin:0;font-size:12.5px;line-height:1.6;color:#71717a;">
-        Enquiries: <a href="mailto:{{ COHIC.email }}" style="color:#00522c;">{{ COHIC.email }}</a>
+        Enquiries: <a href="mailto:{{ EVENT.email }}" style="color:#00522c;">{{ EVENT.email }}</a>
       </p>
     </td>
   </tr>
