@@ -93,3 +93,4 @@ templates/       every page; base.html holds the green palette
 static/img/      Logo.png and banner.jpg
 tools/           make_placeholders.py, newkey.py
 ```
+# Reportorial-conference
