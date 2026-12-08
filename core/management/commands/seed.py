@@ -131,7 +131,7 @@ SESSIONS = [
         'venue': 'Lead City Conference Centre, Lead City University, Ibadan',
         'order': 1,
         'description': (
-            'Three-day residential conference (Friday evening to Sunday morning) '
+            'Two-day residential conference (Friday evening to Saturday night) '
             'bringing together Higher Institutions, Area Councils, and Central '
             'Branches for reportorial accountability, leadership deliberations, and '
             'the IDEATE • BUILD • SCALE Business Summit. Attendance is free.'
@@ -223,7 +223,7 @@ PROGRAMMES = [
     },
 ]
 
-# ── The three days (from the official conference proposal) ─────────────────
+# ── The two days (Friday 11th – Saturday 12th December 2026) ──────────────
 # (day, time, title, description, venue)
 SCHEDULE = [
     # Day 1: Friday, 11th December 2026
@@ -280,20 +280,7 @@ SCHEDULE = [
     (2, '8:30 – 9:00 PM', 'Salatul Isha & Dinner', '', ''),
     (2, '9:00 – 10:00 PM', 'Night Moment',
      'With Senator Sharafadeen Abiodun Alli, APC Gubernatorial Candidate (Oyo State 2027 Elections).', ''),
-    (2, '10:00 PM', 'Lights Out', '', ''),
-
-    # Day 3: Sunday, 13th December 2026
-    (3, '4:45 – 5:20 AM', 'Tahajjud', '', ''),
-    (3, '5:40 – 6:00 AM', 'Salatul Subh & Adhkar', '', ''),
-    (3, '6:00 – 7:00 AM', 'Post-Fajr Talk: Words of Admonition',
-     'With Engr. Muftau Salau (Open Salawu), APM Deputy Gubernatorial Candidate (Oyo State).', ''),
-    (3, '7:00 – 7:40 AM', 'Personal Hygiene & Tidying of Accommodation', '', ''),
-    (3, '7:40 – 8:20 AM', 'Breakfast', '', ''),
-    (3, '8:20 – 9:20 AM', 'Business Summit Session 4 – SCALE: "Funding, Growth & Access to Global Markets"',
-     'Final Business Summit session.', ''),
-    (3, '9:20 – 10:00 AM', "Adoption of Communiqué, Vote of Thanks & Closing Du'a",
-     'Coordinated by the Secretariat and the Amir.', ''),
-    (3, '10:00 AM', 'Departure', '', ''),
+    (2, '10:00 PM', 'Lights Out / Closing', '', ''),
 ]
 
 FAQS = [
@@ -303,7 +290,7 @@ FAQS = [
      'the gate.'),
     ('What does the Conference Committee provide for delegates?',
      'The Conference Committee is making adequate arrangements for delegates\' '
-     'feeding, accommodation and souvenirs throughout the three-day residential '
+     'feeding, accommodation and souvenirs throughout the two-day residential '
      'conference.'),
     ('Who is expected to attend?',
      'All Area Council, Higher Institution, and Central Branch Umara — '
@@ -323,8 +310,8 @@ FAQS = [
      'enterprises, agribusiness, funding and scaling, a Practical Business Clinic, '
      'and an exhibition of members\' products and services.'),
     ('Is it a residential conference?',
-     'Yes. It runs from Friday evening (4:00 PM, 11th December) to Sunday morning '
-     '(10:00 AM, 13th December 2026) at Lead City Conference Centre, Lead City '
+     'Yes. It runs from Friday evening (4:00 PM, 11th December) to Saturday '
+     'night (12th December 2026) at Lead City Conference Centre, Lead City '
      'University, Ibadan. Delegates stay on site.'),
     ('How does the QR ticket work at the gate?',
      'Your ticket carries a unique QR code with an RC- reference number. Present '
@@ -354,17 +341,17 @@ POSTS = [
     ('2026 Unit Annual Reportorial Conference & Business Summit at Lead City University',
      'Announcement',
      'The MSSN Oyo State Area Unit Annual Reportorial Conference & Business Summit '
-     'holds from Friday 11th to Sunday 13th December 2026 at Lead City Conference Centre.',
+     'holds from Friday 11th to Saturday 12th December 2026 at Lead City Conference Centre.',
      "The Muslim Students' Society of Nigeria (MSSN), Oyo State Area Unit, invites "
      'all Area Council, Higher Institution and Central Branch Umara, Amirs, '
      'Ameerahs, Secretaries, PROs, past leaders and members to the 2026 Annual '
      'Reportorial Conference & Business Summit.\n\n'
-     'Holding from Friday 11th to Sunday 13th December 2026 at the Lead City '
+     'Holding from Friday 11th to Saturday 12th December 2026 at the Lead City '
      'Conference Centre, Lead City University, Ibadan, this year\'s theme is '
      '"Leadership: A Trust, Not a Prize".\n\n'
      'Attendance is free for all Higher Institutions, Area Councils and Central '
      'Branches, with adequate arrangements made for feeding, accommodation and '
-     'souvenirs throughout the three days.'),
+     'souvenirs throughout the two days.'),
 
     ('Free Online Registration Now Open with Instant QR Tickets', 'Announcement',
      'Delegates across Higher Institutions, Area Councils and Central Branches can '
@@ -424,7 +411,7 @@ SPEAKER_SLOTS = [
     ('Senator Sharafadeen Abiodun Alli', 'guest',
      'APC Gubernatorial Candidate, Oyo State 2027 Elections', 'Night Moment', 2, 9, True),
     ('Engr. Muftau Salau (Open Salawu)', 'guest',
-     'APM Deputy Gubernatorial Candidate, Oyo State', 'Post-Fajr Talk: Words of Admonition', 3, 10, True),
+     'APM Deputy Gubernatorial Candidate, Oyo State', 'Post-Fajr Talk: Words of Admonition', None, 10, True),
     ('Keynote Lecturer (To be confirmed)', 'keynote',
      'Dr. Nurudeen Asunugie / Mallam Sheu Uthman, Former National Amir',
      'Leadership: A Trust, Not a Prize', 2, 11, False),
@@ -433,7 +420,7 @@ SPEAKER_SLOTS = [
      'Session 3 – Turning Agriculture into a Profitable Enterprise', 2, 12, False),
     ('Session 4 Speaker (To be confirmed)', 'facilitator',
      'Business Summit Resource Person',
-     'Session 4 – SCALE: Funding, Growth & Access to Global Markets', 3, 13, False),
+     'Session 4 – SCALE: Funding, Growth & Access to Global Markets', None, 13, False),
 ]
 
 
@@ -506,7 +493,7 @@ class Command(BaseCommand):
                 },
             )
         self.stdout.write(self.style.SUCCESS(
-            f'✓ {len(SCHEDULE)} schedule items across 3 days'
+            f'✓ {len(SCHEDULE)} schedule items across 2 days'
         ))
 
         for i, (question, answer) in enumerate(FAQS):

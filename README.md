@@ -8,7 +8,7 @@ of the Muslim Students' Society of Nigeria (MSSN), Oyo State Area Unit.
 |---|---|
 | **Theme** | *Leadership: A Trust, Not a Prize* |
 | **Business Summit** | *IDEATE • BUILD • SCALE — From Ideas to Opportunities, Funding, Growth & Global Markets* |
-| **Dates** | Friday 11th – Sunday 13th December 2026 (3-day residential conference) |
+| **Dates** | Friday 11th – Saturday 12th December 2026 (2-day residential conference) |
 | **Venue** | Lead City Conference Centre, Lead City University, Ibadan |
 | **Open to** | Higher Institutions, Area Councils & Central Branches in Oyo State |
 | **Delegate fee** | Free (no payment required) |
@@ -53,7 +53,7 @@ Registration is **free** with no payment collection:
 - **46 Higher Institutions** + *"Other (please specify)"*
 - **16 Area Councils** + *"Other (please specify)"*
 - **19 Central Branches** + *"Other (please specify)"*
-- **3-day Programme of Events** (Friday 11th – Sunday 13th December 2026)
+- **2-day Programme of Events** (Friday 11th – Saturday 12th December 2026)
 - **Speakers & Resource Persons** (named speakers published; TBA slots unpublished until confirmed in the dashboard)
 
 ---

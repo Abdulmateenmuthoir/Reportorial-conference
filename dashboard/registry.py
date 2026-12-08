@@ -30,7 +30,7 @@ CONTENT = {
         'model': ScheduleItem,
         'label': 'Conference schedule',
         'singular': 'schedule item',
-        'help': 'The running order for each of the three days, shown on '
+        'help': 'The running order for each of the two days, shown on '
                 '/schedule/. Set the day, then the position within it.',
         'fields': ['day', 'time_label', 'title', 'description', 'venue', 'order'],
         'columns': [('day', 'Day'), ('time_label', 'Time'), ('title', 'Item'),

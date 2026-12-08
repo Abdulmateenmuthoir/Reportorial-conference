@@ -173,15 +173,15 @@ class PublicPageTests(TestCase):
             with self.subTest(page=name):
                 self.assertEqual(self.client.get(reverse(name)).status_code, 200)
 
-    def test_the_schedule_groups_into_three_days(self):
+    def test_the_schedule_groups_into_two_days(self):
         ScheduleItem.objects.create(day=1, time_label='4:00 PM', title='Arrival')
-        ScheduleItem.objects.create(day=3, time_label='10:00 AM', title='Departure')
+        ScheduleItem.objects.create(day=2, time_label='10:00 PM', title='Lights Out / Closing')
 
         response = self.client.get(reverse('core:events'))
         self.assertContains(response, 'Arrival')
-        self.assertContains(response, 'Departure')
+        self.assertContains(response, 'Lights Out / Closing')
         self.assertContains(response, 'id="day-1"')
-        self.assertContains(response, 'id="day-3"')
+        self.assertContains(response, 'id="day-2"')
 
 
 class DashboardPageTests(TestCase):

@@ -22,7 +22,7 @@ CONFERENCE DETAILS
   Arrival   : {{ EVENT.arrival_time }}
   Departure : {{ EVENT.departure_time }}
   Venue     : {{ EVENT.venue }}
-  Lodging   : Three-day residential conference (feeding, accommodation and souvenirs arranged)
+  Lodging   : Two-day residential conference (feeding, accommodation and souvenirs arranged)
 
 Present the QR ticket, printed or on your phone, at the gate on arrival.
 

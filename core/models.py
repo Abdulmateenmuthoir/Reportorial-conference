@@ -154,7 +154,7 @@ class FAQ(models.Model):
 class ScheduleItem(models.Model):
     """One item on the running order.
 
-    The conference runs over three days, so every item carries the day it
+    The conference runs over two days, so every item carries the day it
     belongs to and the schedule page groups by it. Day numbers and their dates
     live in settings.CAMP_DAYS, which is the single place to change them.
     """

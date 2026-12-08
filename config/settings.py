@@ -259,14 +259,14 @@ EVENT = {
     'organiser_full': "Muslim Students' Society of Nigeria, Oyo State Area Unit",
     'committee': 'Reportorial Conference & Business Summit Committee',
 
-    # The conference runs Friday evening to Sunday morning. `date_iso` drives
+    # The conference runs Friday evening to Saturday night. `date_iso` drives
     # the home-page countdown, so it is the arrival moment.
     'date_iso': '2026-12-11T16:00:00+01:00',
-    'date_display': '11th – 13th December 2026',
-    'date_display_long': 'Friday 11th – Sunday 13th December 2026',
+    'date_display': '11th – 12th December 2026',
+    'date_display_long': 'Friday 11th – Saturday 12th December 2026',
     'arrival_time': '4:00 PM, Friday 11th December',
-    'departure_time': '10:00 AM, Sunday 13th December',
-    'duration_days': 3,
+    'departure_time': 'Saturday night, 12th December',
+    'duration_days': 2,
 
     'venue': 'Lead City Conference Centre, Lead City University, Ibadan',
     'venue_short': 'Lead City University, Ibadan',
@@ -323,10 +323,9 @@ SPONSORSHIPS = [
     },
 ]
 
-# The three days of the conference. ScheduleItem.day stores the number; these
+# The two days of the conference. ScheduleItem.day stores the number; these
 # labels are what the schedule page prints.
 CAMP_DAYS = [
     (1, 'Day 1', 'Friday, 11 December'),
     (2, 'Day 2', 'Saturday, 12 December'),
-    (3, 'Day 3', 'Sunday, 13 December'),
 ]
